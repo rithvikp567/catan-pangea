@@ -52,8 +52,8 @@ export class RoomService {
   /* ---------------- the game ---------------- */
 
   /**
-   * A new map: the room's next game. Everyone seated keeps their seat and
-   * color (scores, counters and battles start over).
+   * A new map: the room's next game. Seated active profiles keep their
+   * seats and colors (scores, counters and battles start over).
    * @param {object} snapshot  BoardSnapshot
    * @param {object} settings  Settings#toJSON() the board was made with
    * @param {{ createdBy?:string|null, buildAt?:number|null }} [p]  buildAt: when it starts building in, on every device
@@ -62,7 +62,8 @@ export class RoomService {
   async publishBoard(snapshot, settings, { createdBy = null, buildAt = null } = {}){
     const session = newSession({ id:this.newId("s_"), board:snapshot, settings, createdAt:this.now(), createdBy, buildAt });
     const profiles = (await this.store.get([this.root, "profiles"].join("/"))) ?? {};
-    const res = await this.#change(this.#p("session"), cur => cur?.meta ? carrySeats(session, cur.seats, id => id in profiles) : undefined);
+    const res = await this.#change(this.#p("session"), cur => cur?.meta
+      ? carrySeats(session, cur.seats, id => profiles[id] && !profiles[id].archived) : undefined);
     return res.committed;
   }
 

@@ -3,7 +3,8 @@
  * it. What it shows follows the room — its board and its mods — and it's
  * laid out to fit one phone screen without scrolling:
  *   Victory points & honor — one row per seat: that player's honor coin
- *                            (only its owner can flip it), name, and VP
+ *                            (with Karma & Robber on; only its owner can
+ *                            flip it), name, and VP
  *                            0 … the points to win (13 on Cities & Knights,
  *                            10 in the base game, or the room's own; it
  *                            triggers the victory screen)
@@ -72,7 +73,8 @@ export class TrackerScreen extends Screen {
     this.pillSlot = h("span");
     this.actions.append(this.pillSlot);
 
-    this.meta = h("div", { class:"tracker-meta" });
+    this.join = h("button", { type:"button", class:"link-btn tracker-join", hidden:true,
+      onClick:() => this.router.go(this.game.me ? "seat" : "join") });
     this.empty = h("div", { class:"card empty" }, h("p", {}, "No game open."),
       h("button", { type:"button", class:"btn", onClick:() => this.router.go("rooms") }, "Today's games"));
     this.vpList = h("div", { class:"vp-list" });
@@ -99,7 +101,7 @@ export class TrackerScreen extends Screen {
       h("button", { type:"button", class:"btn battle-btn", "aria-label":"Battle: challenge a knight", onClick:() => this.deps.battle?.open() },
         icon(ICONS.swords), h("span", { class:"battle-btn-text" }, "Battle")));
 
-    this.vpCard = section("Victory points & honor", this.vpList);
+    this.vpCard = section("Victory points", this.vpList);
     this.ckCard = section("Cities and Knights", h("div", { class:"tiles ck-tiles" },
       tile("knightsMain", "Main island"),
       tile("knightsOff", "Off island"),
@@ -117,7 +119,7 @@ export class TrackerScreen extends Screen {
     /* the players and the knights: side by side on a wide screen, stacked on a phone */
     this.sections = h("div", { class:"tracker-grid" }, h("div", { class:"tracker-pair" }, this.vpCard, this.ckCard), this.karmaCard);
 
-    this.body.append(this.meta, this.empty, this.sections);
+    this.body.append(this.join, this.empty, this.sections);
   }
 
   /** In the music & tracker view, back brings the map back (DesktopLayout.showMap). */
@@ -132,17 +134,16 @@ export class TrackerScreen extends Screen {
     const room = state ? this.game.room : null, session = room?.session;
     this.empty.hidden = !!session;
     this.sections.hidden = !session;
-    if(!session) { this.meta.replaceChildren(); return; }
+    if(!session){ this.join.hidden = true; return; }
 
     const me = this.game.me, mySeat = this.game.mySeat, seats = room.seats;
-    /* (who's signed in is in the top bar; here only a way in for someone not seated yet) */
-    this.meta.replaceChildren(
-      h("span", { class:"tracker-seed" }, `${room.name} · Seed ${session.meta.seed} · ${room.players} players`),
-      ...(mySeat ? [] : [h("button", { type:"button", class:"link-btn", onClick:() => this.router.go(me ? "seat" : "join") }, me ? `Join as ${me.name}` : "Join the game")]));
+    this.join.hidden = !!mySeat;
+    this.join.textContent = me ? `Join as ${me.name}` : "Join the game";
 
     this.#showMods(room);
-    const key = [room.id, room.sessionId, room.vpToWin, seats.map(s => `${s.profileId}:${s.color}`).join(","), me?.id ?? ""].join("|");
-    if(key !== this.layoutKey){ this.layoutKey = key; this.#buildSeats(seats, mySeat, room.vpToWin); }
+    const honorOn = room.mods.karmaRobber;
+    const key = [room.id, room.sessionId, room.vpToWin, honorOn, seats.map(s => `${s.profileId}:${s.color}`).join(","), me?.id ?? ""].join("|");
+    if(key !== this.layoutKey){ this.layoutKey = key; this.#buildSeats(seats, mySeat, room.vpToWin, honorOn); }
 
     /* values */
     for(const s of seats){
@@ -174,6 +175,8 @@ export class TrackerScreen extends Screen {
    */
   #showMods(room){
     const { mods } = room, title = mods.karmaTitle;
+    this.vpCard.querySelector(".card-title").textContent = mods.karmaRobber ? "Victory points & honor" : "Victory points";
+    this.vpCard.toggleAttribute("data-honor", mods.karmaRobber);
     this.ckCard.hidden = !room.citiesKnights;
     this.battleTile.hidden = !room.battleOn;
     this.ckCard.toggleAttribute("data-battle", room.battleOn);
@@ -269,7 +272,7 @@ export class TrackerScreen extends Screen {
     s.setProperty("--grow-w", `${Math.floor(Math.min(GROW.maxW, w / zoom))}px`);
   }
 
-  #buildSeats(seats, mySeat, vpToWin){
+  #buildSeats(seats, mySeat, vpToWin, honorOn){
     this.vpControls = new Map();
     this.coins = new Map();
     this.vpList.style.setProperty("--seats", String(seats.length));   /* rows share the height left over */
@@ -280,26 +283,33 @@ export class TrackerScreen extends Screen {
       const ctl = new CounterControl({ label:`${name} victory points`, min:0, max:vpToWin, onStep:d => this.game.adjustVP(s.key, d) });
       this.vpControls.set(s.key, ctl);
 
-      /* the seat's honor coin, in its color — a button only for its owner */
-      const face = h("span", { class:"coin-face", style:`--c:${hex};--coin-ink:${inkOn(hex)}` });
-      const coin = mine
-        ? h("button", { type:"button", class:"coin is-mine", onClick:() => this.game.flipMyCoin() }, face)
-        : h("span", { class:"coin", role:"img" }, face);
-      const honor = h("small", { class:"coin-state" });
-      this.coins.set(s.key, { el:coin, face, state:honor, mine, name:s.profile?.name ?? "Open seat" });
+      const coin = honorOn ? this.#buildCoin(s, mine, hex) : null;
+      const marker = coin?.el ?? h("span", { class:"seat-dot", style:`--c:${hex}`, "aria-hidden":"true" });
 
       return h("div", { class:"vp-row", "data-me":String(mine), "data-open":String(!s.profile) },
-        coin,
+        marker,
         h("span", { class:"vp-name" },
           h("span", { class:"vp-name-line" }, h("span", { class:"vp-name-text" }, name), mine ? h("small", { class:"you" }, "you") : null),
-          honor),
+          coin?.state),
         h("span", { class:"vp-control" }, ctl.el, h("small", { class:"vp-max" }, `/${vpToWin}`)));
     }));
     this.lastFaces.clear();
   }
 
+  /** The seat's honor coin is in its color and only its owner can flip it. */
+  #buildCoin(seat, mine, hex){
+    const face = h("span", { class:"coin-face", style:`--c:${hex};--coin-ink:${inkOn(hex)}` });
+    const el = mine
+      ? h("button", { type:"button", class:"coin is-mine", onClick:() => this.game.flipMyCoin() }, face)
+      : h("span", { class:"coin", role:"img" }, face);
+    const coin = { el, face, state:h("small", { class:"coin-state" }), mine, name:seat.profile?.name ?? "Open seat" };
+    this.coins.set(seat.key, coin);
+    return coin;
+  }
+
   #paintCoin(seat){
     const coin = this.coins.get(seat.key);
+    if(!coin) return;
     const faceName = seat.honorable ? "heads" : "tails";
     if(coin.el.dataset.face === faceName) return;
     const flipped = this.lastFaces.has(seat.key);

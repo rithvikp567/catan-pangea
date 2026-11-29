@@ -41,6 +41,7 @@ export class GameController {
       let first = true;
       this.service.watch(state => {
         this.state = state;
+        if(state.profile(this.identity.profileId)?.archived) this.identity.profileId = null;
         this.#emit();
         if(first){ first = false; resolve(state); this.pruneRooms(); }    /* (and App, every so often) */
       });
@@ -178,10 +179,10 @@ export class GameController {
   }
 
   /* admin */
-  removeProfile(id){
+  setProfileArchived(id, archived){
     return this.#run(async () => {
-      await this.service.removeProfile(id);
-      if(this.identity.profileId === id) this.identity.profileId = null;
+      await this.service.setProfileArchived(id, archived);
+      return true;
     });
   }
   adjustWins(profileId, season, delta){ return this.#run(() => this.service.adjustWins(profileId, season, delta)); }

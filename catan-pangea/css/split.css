@@ -36,6 +36,21 @@ body[data-view="split"] .tracker-grid{ grid-template-columns:minmax(0,1fr); grid
    most — the numbers beside them grow; the tap area grows with the zoom) */
 body[data-view="split"] .screen[data-screen="tracker"] .counter-btn{ --btn:min(26px, calc(32px / var(--grow, 1))); }
 body[data-view="split"] .screen[data-screen="tracker"] .counter-btn svg{ width:min(13px, calc(16px / var(--grow, 1))); height:min(13px, calc(16px / var(--grow, 1))); }
+/* Battle and the robber actions keep their labels and fit beside the scaled counters. */
+body[data-view="split"] .screen[data-screen="tracker"] :is(.battle-btn, .robber-act){
+  padding-inline:min(8px, calc(10px / var(--grow, 1))); gap:min(6px, calc(6px / var(--grow, 1)));
+  font-size:min(14px, calc(14px / var(--grow, 1))); border-radius:min(10px, calc(10px / var(--grow, 1)));
+}
+body[data-view="split"] .screen[data-screen="tracker"][data-fit="roomy"] :is(.battle-btn, .robber-act){
+  height:min(40px, calc(42px / var(--grow, 1))); min-height:0;
+}
+body[data-view="split"] .ck-card .battle-tile .battle-btn{ width:auto; align-self:center; }
+body[data-view="split"] .battle-tile{ justify-content:center; }
+body[data-view="split"] .battle-btn .icon{ width:min(20px, calc(22px / var(--grow, 1))); height:auto; aspect-ratio:1; }
+body[data-view="split"] .robber-acts{ grid-template-columns:repeat(2,minmax(0,max-content)); justify-content:center; align-items:center; }
+body[data-view="split"] .screen[data-fit="roomy"] :is(.battle-tile, .robber-acts){ min-height:40px; }
+body[data-view="split"] .robber-pips{ gap:min(3px, calc(3px / var(--grow, 1))); }
+body[data-view="split"] .robber-pips i{ width:min(6px, calc(6px / var(--grow, 1))); height:auto; aspect-ratio:1; }
 body[data-view="split"] .tracker-grid > :first-child{ grid-row:auto; }
 
 /* ---------- the music half ---------- */

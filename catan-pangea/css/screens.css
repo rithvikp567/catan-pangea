@@ -64,7 +64,6 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
   text-decoration:underline; text-underline-offset:3px;
 }
 .screen-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px 20px; margin-top:18px; }
-.btn.danger{ color:var(--bad); }
 .field-hint.is-error{ color:var(--bad); }
 .is-warn{ color:var(--ok); }
 
@@ -206,13 +205,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 }
 .screen[data-screen="tracker"] .card{ padding:8px 12px 10px; margin-top:8px; }
 .screen[data-screen="tracker"] .card-title{ margin:0 0 2px; font-size:11px; }
-/* one line: the seed gives way (ellipsis) to "Join as …" (someone not seated yet) */
-.tracker-meta{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  font-size:13px; color:var(--ink-3);
-}
-.tracker-seed{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tracker-meta .link-btn{ flex:none; min-height:28px; padding:2px 0; font-size:13px; }
+.tracker-join{ min-height:28px; padding:2px 0; font-size:13px; }
 .tracker-grid{ display:grid; grid-template-columns:minmax(0,1fr); column-gap:12px; align-items:start; }
 /* wide screens: players on the left, the shared trackers stacked on the right.
    A container query, not a media query: the music column can take width away. */
@@ -230,7 +223,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
   /* (in the square: a smaller coin, the number narrower, and no "you" — your coin's ring says it) */
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-row{ grid-template-columns:30px minmax(0,1fr) auto; gap:8px; }
   .tracker-pair:has(> .ck-card:not([hidden])) .coin{ width:30px; height:30px; }
-  .tracker-pair:has(> .ck-card:not([hidden])) .vp-name .you{ display:none; }
+  .tracker-pair:has(> .ck-card:not([hidden])) .vp-card[data-honor] .vp-name .you{ display:none; }
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-control .counter-value{ min-width:2ch; width:2.2ch; }
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-max{ min-width:0; font-size:11px; }
   .ck-card .card-title{ letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -242,7 +235,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
   .ck-card .battle-btn .battle-btn-text{ display:inline; }
 }
 
-/* --tracker-chrome: everything on the screen except the seat rows (header, meta line, card titles and
+/* --tracker-chrome: everything on the screen except the seat rows (header, join link, card titles and
    padding, the other cards) — TrackerScreen measures it as laid out (fewer mods, fewer tiles: more
    room for the rows), roomy or tight */
 .vp-list{ --chrome:var(--tracker-chrome, 404px); }
@@ -254,13 +247,13 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 /* tight: when the screen is too short for the layout above with 42 px rows
    (a phone with the music open, a short browser view), TrackerScreen sets
    data-fit="tight": the card titles step aside (the tiles name themselves;
-   screen readers still get them), the seed line moves below the cards and
+   screen readers still get them), the join link moves below the cards and
    the cards pack closer. --tracker-chrome-tight is everything but the rows then. */
 .screen[data-fit="tight"] .card-title{
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
 .screen[data-screen="tracker"][data-fit="tight"] .screen-body{ display:flex; flex-direction:column; }
-.screen[data-screen="tracker"][data-fit="tight"] .tracker-meta{ order:1; margin-top:10px; }
+.screen[data-screen="tracker"][data-fit="tight"] .tracker-join{ order:1; align-self:flex-start; margin-top:10px; }
 .screen[data-screen="tracker"][data-fit="tight"] .screen-head{ padding:2px 0; }
 .screen[data-screen="tracker"][data-fit="tight"] .card{ padding:6px 10px 8px; margin-top:6px; }
 .screen[data-screen="tracker"][data-fit="tight"] .screen-inner{ padding-bottom:8px; }
@@ -291,6 +284,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .vp-control .counter-value{ height:40px; }
 .vp-max{ min-width:24px; font-size:12px; color:var(--ink-3); }
 .seat-dot{ width:14px; height:14px; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px rgb(0 0 0 / .2); }
+.vp-row > .seat-dot{ justify-self:center; }
 
 /* − value +: small buttons beside the number (2.13.0: 44 px, then 32, looked comical next to it);
    the tap area reaches past each button, to 42 px */

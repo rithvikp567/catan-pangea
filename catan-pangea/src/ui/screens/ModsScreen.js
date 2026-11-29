@@ -1,8 +1,8 @@
 /**
- * New game: the room's name and its mods — Karma & Robber, Walker,
+ * New Game: the room's name and its mods — Karma & Robber, Walker,
  * Battle, and the points to win (the board's own — 13 on Cities &
  * Knights, 10 in the base game — or a number of the table's own). Create
- * game opens the room with the map on screen as its first game, and goes
+ * Game opens the room with the map on screen as its first game, and goes
  * on to picking a color. Back: today's games.
  */
 import { h } from "../dom.js";
@@ -13,7 +13,7 @@ import { Mods, VP_TO_WIN, defaultVP } from "../../game/mods.js";
 import { ROOM_NAME_MAX } from "../../game/rules.js";
 
 export class ModsScreen extends Screen {
-  constructor(deps){ super("mods", "New game", deps); }
+  constructor(deps){ super("mods", "New Game", deps); }
 
   build(){
     this.mods = new Mods();
@@ -33,11 +33,10 @@ export class ModsScreen extends Screen {
     } });
     this.vpRow = h("div", { class:"toggle-row mods-vp" }, h("span", { class:"toggle-label" }, "Points to win"), this.vpStepper.el);
 
-    this.createBtn = h("button", { type:"submit", class:"btn primary" }, "Create game");
+    this.createBtn = h("button", { type:"submit", class:"btn primary" }, "Create Game");
     this.body.append(h("form", { class:"mods-form", onSubmit:e => { e.preventDefault(); this.#create(); } },
       section("Name", this.nameInput),
-      section("Mods", h("div", { class:"mods-toggles" }, ...this.switches.map(([, t]) => t.el))),
-      section("Victory points", h("div", { class:"mods-toggles" }, this.customVP.el, this.vpRow)),
+      section("Mods", h("div", { class:"mods-toggles" }, ...this.switches.map(([, t]) => t.el), this.customVP.el, this.vpRow)),
       this.createBtn));
   }
 
@@ -68,13 +67,14 @@ export class ModsScreen extends Screen {
     this.vpRow.dataset.off = String(!custom);
   }
 
-  /** "Sam's game", "Sam's game 2", … — unique among today's games. */
+  /** "Sam's Game", "Sam's Game 2", … — unique among today's games. */
   #suggestName(){
     const me = this.game.me, taken = new Set((this.game.state?.rooms(this.game.now()) ?? []).map(r => r.name.toLowerCase()));
-    const base = me ? `${me.name}'s game` : "Game";
     for(let n = 1; ; n++){
-      const name = n === 1 ? base : `${base} ${n}`;
-      if(!taken.has(name.toLowerCase())) return name.slice(0, ROOM_NAME_MAX);
+      const suffix = `${me ? "'s " : ""}Game${n === 1 ? "" : ` ${n}`}`;
+      const owner = me?.name.slice(0, ROOM_NAME_MAX - suffix.length).replace(/[\uD800-\uDBFF]$/, "").trimEnd() ?? "";
+      const name = owner + suffix;
+      if(!taken.has(name.toLowerCase())) return name;
     }
   }
 
@@ -88,7 +88,7 @@ export class ModsScreen extends Screen {
       if(id) this.router.go("seat");
     }finally{
       this.creating = false;
-      this.createBtn.textContent = "Create game";
+      this.createBtn.textContent = "Create Game";
       this.render();
     }
   }

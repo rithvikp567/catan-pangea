@@ -263,6 +263,34 @@ test("a win records everyone's points at that moment; winHistory lists the wins 
   assert.deepEqual((await all()).winHistory().map(x => x.source), ["admin"]);
 });
 
+test("admin: archiving hides a player from the roster and standings but preserves calendar history", async () => {
+  await R(alice).join(ids.alice, "red");
+  await R(bob).join(ids.bob, "blue");
+  await R(bob).adjustVP("s1", 7);
+  await R(alice).adjustVP("s0", MAX_VP);
+  const season = seasonOf(NOW);
+  await alice.adjustWins(ids.alice, season, +1);
+  await alice.adjustWins(ids.bob, season, +1);
+
+  await carol.setProfileArchived(ids.alice, true);
+  await carol.setProfileArchived(ids.alice, true);   /* a repeated action is safe */
+  let s = await all();
+  assert.deepEqual(s.activeProfiles.map(p => p.id).sort(), [ids.bob, ids.carol].sort());
+  assert.deepEqual(s.winsFor(season).map(r => [r.profile.name, r.wins, r.leader]), [["Bob", 1, true], ["Carol", 0, false]]);
+  assert.ok(!alice.canCreateProfile(s), "the original profile still belongs to its device");
+  const win = s.winHistory().find(w => w.source === "game");
+  assert.equal(win.profile.name, "Alice");
+  assert.deepEqual(win.scores.map(r => [r.profile.name, r.vp]), [["Alice", MAX_VP], ["Bob", 7]]);
+  assert.equal(s.room(roomId, NOW).seatOf(ids.alice).vp, MAX_VP, "archiving preserves the current scores");
+
+  await R(bob).publishBoard(board(3, "after-archive"), SETTINGS);
+  assert.equal((await state()).seatOf(ids.alice), null, "archived players aren't carried to the next game");
+  await carol.setProfileArchived(ids.alice, false);
+  s = await all();
+  assert.ok(s.activeProfiles.some(p => p.id === ids.alice));
+  assert.deepEqual(s.winsFor(season).map(r => [r.profile.name, r.wins, r.leader]), [["Alice", 2, true], ["Bob", 1, false], ["Carol", 0, false]]);
+});
+
 test("look: saved on the profile (every device signed in to it reads it), merged field by field; same value is a no-op", async () => {
   const laptop = new GameService(store, { deviceId:"dev-a-laptop", now:() => NOW + 5 });   /* Alice's second device */
   assert.equal(await alice.setLook(ids.alice, { theme:"hearth" }), true);
