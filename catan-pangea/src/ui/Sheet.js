@@ -1,8 +1,6 @@
 /**
  * Makes the settings panel a modal sheet on phones (bottom sheet in
- * portrait, side drawer in landscape) while leaving it a plain sidebar on
- * desktop. Which one applies is decided by the same media query the CSS
- * uses, so behaviour and layout can't disagree.
+ * portrait, side drawer in landscape) and a collapsible sidebar on desktop.
  */
 export const DESKTOP_QUERY = "(min-width: 900px) and (min-height: 560px)";
 
@@ -13,17 +11,30 @@ export class Sheet {
    * @param {object} p
    * @param {HTMLElement} p.opener   button that toggles the sheet
    * @param {HTMLElement} p.closer   close button inside the sheet
+   * @param {HTMLElement} p.desktopOpener   button that toggles the desktop sidebar
+   * @param {import("../app/storage.js").SafeStorage} p.storage
    */
-  constructor(panel, scrim, { opener, closer }){
-    Object.assign(this, { panel, scrim, opener, isOpen:false });
+  constructor(panel, scrim, { opener, closer, desktopOpener, storage }){
+    Object.assign(this, { panel, scrim, opener, desktopOpener, storage, isOpen:false });
     this.desktop = matchMedia(DESKTOP_QUERY);
+    this.desktopOpen = storage.get("desktopSettingsOpen", true) !== false;
 
     opener.addEventListener("click", () => this.toggle());
     closer.addEventListener("click", () => this.close());
     scrim.addEventListener("click", () => this.close());
-    /* Esc closes the sheet — unless a pop-up is open over it (the color picker): Esc is that one's */
-    document.addEventListener("keydown", e => { if(e.key === "Escape" && this.isOpen && !document.querySelector("dialog[open]")) this.close(); });
-    this.desktop.addEventListener("change", () => { if(this.desktop.matches) this.close(); this.#sync(); });
+    desktopOpener.addEventListener("click", () => this.#setDesktopOpen(!this.desktopOpen));
+    document.addEventListener("keydown", e => {
+      if(e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      if(this.isOpen) this.close();
+      else if(!this.isModal && this.desktopOpen && this.panel.contains(document.activeElement)) this.#setDesktopOpen(false);
+    });
+    this.desktop.addEventListener("change", () => {
+      const active = document.activeElement;
+      const restoreFocus = active === opener || active === desktopOpener || this.panel.contains(active);
+      this.isOpen = false;
+      this.#sync();
+      if(restoreFocus) (this.isModal ? opener : desktopOpener).focus({ preventScroll:true });
+    });
     this.#sync();
   }
 
@@ -45,15 +56,24 @@ export class Sheet {
 
   toggle(){ this.isOpen ? this.close() : this.open(); }
 
+  #setDesktopOpen(open){
+    if(this.isModal) return;
+    this.desktopOpen = open;
+    this.storage.set("desktopSettingsOpen", open);
+    if(!open && this.panel.contains(document.activeElement)) this.desktopOpener.focus({ preventScroll:true });
+    this.#sync();
+  }
+
   #sync(){
     const modal = this.isModal, open = modal && this.isOpen;
     this.panel.classList.toggle("is-open", open);
-    /* a closed sheet is off-screen: keep it out of tab order and the a11y tree */
-    this.panel.inert = modal && !open;
+    this.panel.inert = modal ? !open : !this.desktopOpen;
+    document.body.toggleAttribute("data-settings-closed", !modal && !this.desktopOpen);
     if(modal){ this.panel.setAttribute("role", "dialog"); this.panel.setAttribute("aria-modal", String(open)); }
     else { this.panel.removeAttribute("role"); this.panel.removeAttribute("aria-modal"); }
     this.scrim.hidden = !open;
     requestAnimationFrame(() => this.scrim.classList.toggle("is-open", open));
     this.opener.setAttribute("aria-expanded", String(open));
+    this.desktopOpener.setAttribute("aria-expanded", String(this.desktopOpen));
   }
 }

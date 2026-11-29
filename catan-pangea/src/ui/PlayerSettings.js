@@ -20,6 +20,7 @@ import { h } from "./dom.js";
 import { SegmentedControl, Toggle } from "./controls.js";
 import { animateDetails } from "./SettingsPanel.js";
 import { ColorPicker, css } from "./ColorPicker.js";
+import { ProfilePhotoEditor } from "./ProfilePhoto.js";
 import { THEMES, ACCENTS, CUSTOM, themeById, accentById } from "../game/looks.js";
 import { customTheme, customAccent, addRecent, normalHex } from "../game/colors.js";
 
@@ -27,11 +28,12 @@ export class PlayerSettings {
   /**
    * @param {HTMLElement} root
    * @param {object} p
+   * @param {import("../app/GameController.js").GameController} p.game
    * @param {(patch:object) => void} p.onPick   some fields of a look (game/looks.js)
    * @param {(patch:object|null) => void} [p.onTry]  show a look without picking it (null: back to what's picked)
    * @param {() => "light"|"dark"} p.scheme      what the device is set to (the default theme follows it)
    */
-  constructor(root, { onPick, onTry = () => {}, scheme }){
+  constructor(root, { game, onPick, onTry = () => {}, scheme }){
     this.onPick = onPick;
     this.onTry = onTry;
     this.scheme = scheme;
@@ -74,8 +76,7 @@ export class PlayerSettings {
       "aria-label":"Custom theme color…", onClick:() => this.#pickTheme(),
     },
       h("span", { class:"theme-thumb", "aria-hidden":"true" }, this.themeMini),
-      h("span", { class:"theme-name" }, "Custom"),
-      h("span", { class:"theme-hint", "aria-hidden":"true" }, "Any color"));
+      h("span", { class:"theme-name" }, "Custom"));
 
     this.animations = new Toggle({ label:"Map animations", onChange:on => onPick({ animations:on }) });
     this.sounds = new Toggle({ label:"Sound effects", onChange:on => onPick({ sounds:on }) });
@@ -83,6 +84,7 @@ export class PlayerSettings {
     const details = h("details", { class:"advanced player-settings" },
       h("summary", {}, "Player Settings"),
       h("div", { class:"group" },
+        new ProfilePhotoEditor(game).el,
         h("div", { class:"look-group" },
           h("div", { class:"look-head" }, h("h3", { class:"section-title" }, "Accent color"), this.accentName),
           h("div", { class:"accent-row" }, this.accent.el, this.accentCustom)),

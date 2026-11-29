@@ -1,5 +1,5 @@
 /**
- * Today's games: every open room — its name, board and seats, who's in it
+ * Today's Games: every open room — its name, board and seats, who's in it
  * and its mods — to open (or join, or watch), or delete; and New Game,
  * which opens the Mods screen to make one. Where everyone lands after
  * signing in (JoinScreen) and what the top bar's Pangaea leads back to.
@@ -12,7 +12,7 @@ import { getGenerator } from "../../engine/index.js";
 import { syncStatusPill, icon, ICONS, inkOn } from "./widgets.js";
 
 export class RoomsScreen extends Screen {
-  constructor(deps){ super("rooms", "Today's games", deps, { layout:"centered" }); }
+  constructor(deps){ super("rooms", "Today's Games", deps, { layout:"centered" }); }
 
   build(){
     this.listKey = null;

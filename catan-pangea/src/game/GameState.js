@@ -8,7 +8,7 @@ import { colorById, seasonOf } from "./rules.js";
 import { RoomState } from "./RoomState.js";
 
 /**
- * @typedef {{ id:string, name:string, createdAt:number, deviceId:string, archived?:boolean, look?:{ theme?:string, accent?:string, at?:number } }} Profile
+ * @typedef {{ id:string, name:string, createdAt:number, deviceId:string, archived?:boolean, photo?:string, look?:{ theme?:string, accent?:string, at?:number } }} Profile
  */
 
 export class GameState {

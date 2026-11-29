@@ -199,24 +199,14 @@ on the tracker): everything works, but nothing is shared between phones.
   stays clear (the score chip over it went in 2.6.0 — on phones the score
   is one tap away behind Settings).
 - Phone landscape: the board on the left, a slim rail on the right (188 px:
-  brand, icons and board type, each on a tile; then Settings and Tracker
+  brand, icons and board type, then Settings and Tracker
   side by side at 36 px and New map across both at 38 px) — sized to fit
   the ~300 px a browser leaves in landscape.
-- **The top bar is tiles** (2.13.0), like the cards: on a phone, Pangaea
-  (who's signed in under the name) on one, the icons on another beside
-  it, and the board type (Open Sea / Sea Lanes) across the row under
-  them; on desktop see Desktop. Pangaea's tile gets the room its name and
-  who's signed in need first, short of squeezing the icons under 26 px
-  each; the icons share the rest, up to 40 px each. (`padding:0` is what
-  lets them shrink to their 26 px minimum — a button's own padding held
-  them at 32 px and cut the name short: *R · Sign out* on a 360 px phone;
-  the grid track inside each, `minmax(26px, 40px)`, gives it 40 px where
-  there's room; and the board type's row has `contain:inline-size`, or
-  its switch would hold the icons' column ~175 px wide — 32 px icons
-  with five of them, in the installed app.) A 7-letter name is whole on a
-  360 px phone; a longer one can still end in … once the icons are at
-  26 px. With nobody's line yet (no game state), the name sits alone
-  beside the logo.
+- **Phone toolbar:** Pangaea and the account sit on the left, the icons
+  on the right, and Open Sea / Sea Lanes on the row below. On narrow
+  screens the account sits under Pangaea. The icon buttons share the
+  available room between 26 and 40 px. The desktop board switch sits
+  in the center of its toolbar.
 - **New map builds itself in — on every device at once** (`BoardView`'s
   build animation): the tiles fly in from off screen, spinning, the middle
   of the island first, each landing with a wooden clack; then the number
@@ -248,21 +238,22 @@ on the tracker): everything works, but nothing is shared between phones.
     a device muted with it stays muted while nobody's signed in there.)
 - *Advanced* and *Player Settings* in Settings slide open and shut (their
   + turns into ×).
-- Save / share the board as a PNG (share sheet on phones, download on desktop).
-- **Player Settings** — each person's own accent color and theme (from the
+- **Settings → Advanced → Save map image** exports the board as a PNG.
+  Phones with the share sheet can share it from there.
+- **Player Settings** — each person's profile photo, accent color and theme (from the
   lists or any color off a color wheel), map animations and sound effects,
   following them to every device they sign in on (next).
 - "How it works" dialog explaining the math.
 
-### Player Settings: colors, animations, sounds; cards and tiles
+### Player Settings and shared styles
 
-- **Settings → Player Settings** (the bottom of Settings, a drop-down like
-  Advanced, closed at first; `ui/PlayerSettings.js`). Inside: **Accent
-  color**, **Theme**, and the switches **Map animations** and **Sound
-  effects** (above). Eight accent colors — **Graphite** (the ink color:
+- **Settings → Player Settings** (the bottom of Settings, closed at first,
+  `ui/PlayerSettings.js`) contains **Profile photo**, **Accent color**,
+  **Theme**, **Map animations**, and **Sound effects**. Eight accent
+  colors — **Graphite** (the ink color:
   the original black-and-white look, the default), Sea, Harbor, Forest,
   Wheat, Brick, Plum, Rose — color the filled buttons (New map, play, Rob),
-  the outlines (cards, buttons, fields), whatever's picked or playing (a
+  selections, playback and interactive details (a
   switch's choice, the song playing, a pressed button) and the focus ring.
   Six themes in two families — **Light**, **Sand** (warm, like an old
   map), **Mist** (cool grey-blue); **Dark**, **Hearth** (warm, firelit),
@@ -272,6 +263,12 @@ on the tracker): everything works, but nothing is shared between phones.
   default underneath — `"system"` in `game/looks.js`); a tap on it saves
   it, so their other devices show it too (`SegmentedControl`'s `onSame`). Each swatch and
   theme preview is drawn in its own colors.
+- **Profile photo** appears for the signed-in player. Choose a local image
+  up to 20 MB. `ui/ProfilePhoto.js` crops it to a centered square and
+  encodes a 128 px JPEG, which the profile stores with a 24 KiB limit on
+  the data URL. Players can replace or remove it. The picker and map
+  toolbar show initials until a photo is available. The local and Firebase
+  stores sync it through the existing profile subscription.
 - **Custom colors:** after the accents a ninth swatch, and after the themes
   a **Custom** tile, open a **color wheel** (`ui/ColorPicker.js`, a modal
   pop-up laid out round the music like every overlay): hue round the
@@ -314,10 +311,6 @@ on the tracker): everything works, but nothing is shared between phones.
     focus ring worked out for that theme (the presets were only checked
     against the six themes). With Graphite, a custom theme's focus ring is
     the family's blue, moved toward the ink until it shows (3:1).
-- **The top bar's light / dark button** swaps to the theme's partner in
-  the other family (Light ⇄ Dark, Sand ⇄ Hearth, Mist ⇄ Midnight; from the
-  default or a custom theme, Light or Dark — the opposite of what shows) —
-  a pick like any other.
 - **It follows the person, not the device** — all of it: the accent, the
   theme, the custom colors, the recent colors and the two switches.
   Signed in, a pick is saved on the profile (`profiles/{id}/look`, a
@@ -344,19 +337,14 @@ on the tracker): everything works, but nothing is shared between phones.
   (the map card's color), the tokens and the ports are recolored in place
   (`BoardView.recolor`), so a new map building in carries on; the saved
   image has the theme's colors. The snow has a palette for each family.
-- **Cards everywhere:** the map and the music sit in cards like the
-  tracker's sections — rounded, outlined in the accent's tint, a gap from
-  the screen's edges (`--card-gap`: 12 px; 8 px under 370 px wide; 6 px on
-  a phone on its side) — in every layout: the map; the music's player, its
-  mini bar and its landscape column; the desktop column's music; the music
-  half of the music & tracker view. The settings sheet, the song list and
-  the playlist pop-up float above the music the same way.
-- **Tiles in the top bar and the settings column** (2.13.0): the brand,
-  the board type and the icons each sit on a tile (the card's look) — see
-  *The top bar is tiles* above and Desktop — and on desktop the settings
-  column is a card too, with the dock under it.
+- **Shared styles:** toolbars use a single divider, panels and dialogs
+  use neutral borders and 12 px corners, and controls use 8 px corners.
+  Filled buttons mark the primary action. Secondary controls use neutral
+  surfaces. Accent colors still show on selected controls and key actions.
+  `--card-gap` is 12 px, 8 px under 370 px wide, and 6 px in short landscape.
+  The settings sheet, song list and playlist pop-up make room for the player.
 - **− and + buttons** are small beside the numbers: every counter on the
-  tracker 26 px with a 13 px sign, the settings' steppers 28 px circles
+  tracker 26 px with a 13 px sign, the settings' steppers 28 px
   (40–44 px with 20 px icons before 2.13.0, then 30–32 px); the tap area
   reaches past each one, to 42 px (34 × 42 in the shared tiles, 8 px
   apart: one tile's + and the next one's − reach 4 px each into the gap).
@@ -381,13 +369,13 @@ on the tracker): everything works, but nothing is shared between phones.
   and comes back as it fades out — on the device playing the music, the
   song pauses for those few seconds and plays on after (the same hold as
   Season wins).
-- **Signed in**: the top bar shows **Sam · Sign out** — on desktop a tile
-  of its own at the right, over the map's right edge; under *Pangaea* in
-  its tile on a phone, where the icons need the row (`ui/AccountLine.js`).
-  Sign out only forgets the profile on this device — the seat stays — and
-  goes to choosing an account; nobody signed in reads **Sign in**.
-- **Who's playing?** (`#/join`, 3.0.0: the profile only): a centred page —
-  brand, "Who's playing?", then every profile as a list. Create one (**one
+- **Signed in**: the top bar shows the player's photo or initials and
+  **Sign out**, next to Pangaea or under it on narrow phones (`ui/AccountLine.js`).
+  Tap the avatar or Pangaea to open **Today's Games** with the current
+  profile and seat. **Sign out** returns to the player picker, and the seat
+  stays with the profile.
+- **Who's playing?** (`#/join`, 3.0.0: the profile only): a centred page with
+  the brand, a question, and the active profiles with their avatars. Create one (**one
   per device**, username only — the limit is enforced, not explained on
   screen); pick one → the welcome → Today's games. Underneath: Admin · View
   map, and the sync pill (season wins are the top bar's trophy only). **The
@@ -395,7 +383,7 @@ on the tracker): everything works, but nothing is shared between phones.
   like on Season wins (below): a play from another phone waits — *Sam's
   computer is on the sign-in screen — the music plays as soon as they
   leave it* — and plays once they're through (after the welcome).
-- **Today's games** (`#/rooms`, 3.0.0, `RoomsScreen`): every open room,
+- **Today's Games** (`#/rooms`, 3.0.0, `RoomsScreen`): every open room,
   newest first — its name, a delete button (after a confirm: the game ends
   for everyone in it; season wins are kept), the board · players · seats
   taken, who's seated (an initial in their color) and its mods as chips
@@ -440,11 +428,9 @@ on the tracker): everything works, but nothing is shared between phones.
   profiles keep their seats and colors** (if the new map has fewer seats, the
   players who don't fit pick again), **season wins are kept**. Outside a
   room the map is this device's own (nothing is published).
-- **Tracker screen** (`#/tracker`, *Tracker* button in the dock): its header
-  is two tiles, like the top bar's (2.13.0) — the back arrow with the title
-  at the left, the sync status at the right; 40 px tall, so the header
-  keeps the 48 px that `--tracker-chrome` counts (music and season wins live
-  only in the top bar; who's signed in too). Below the header, only
+- **Tracker screen** (`#/tracker`, *Tracker* button in the dock): its toolbar
+  puts the back arrow and title on the left and the sync status on the right.
+  Below the header, only
   someone not seated sees a *Join as …* link. It rises from
   the bottom with its cards following one by one (on desktop it docks in
   from the left), and slides away going back to the map.
@@ -589,10 +575,10 @@ on the tracker): everything works, but nothing is shared between phones.
   (`MusicBar.setMiniAway("victory")` — only the mini bar: an open player
   stays where it is, and the screen still makes room for it) and so does
   the **winter frost**.
-- **Season wins** (`#/wins`, the trophy in the top bar — the only way in;
-  it opens out of the trophy, its cards following): wins per profile per calendar year (on a screen
-  ≥ 700 px wide it's larger: up to 900 px across, taller rows and calendar
-  days, bigger type — 2.13.0). Reaching
+- **Season wins** (`#/wins`, the trophy in the top bar): wins per profile per
+  calendar year. The season selector sits in the toolbar. At 700 px and up,
+  a narrow standings table sits to the left of the larger calendar. On phones
+  they stack. Long standings lists scroll inside their panel. Reaching
   the points to win (13 in most games) records a win; dropping back below them removes it (so corrections fix
   the tally). Once anyone has won that season, first place wears an 8-bit
   **crown** (a glint sweeps across it, it glows, sparkles twinkle) and
@@ -606,10 +592,10 @@ on the tracker): everything works, but nothing is shared between phones.
   aren't restarted by every tap in the tracker. Standings and leader badges
   use active profiles. The calendar still includes archived players as
   winners and in the recorded scores.
-  - **Calendar** under the standings, the same width: one month at a time
+  - **Calendar** shows one month at a time
     (Sunday first), each day showing who won that day (a chip in their
     color then; two at most, then "+N"), today outlined. **Swipe** it
-    sideways or use **‹ ›** under it (from the first month with a win, or
+    sideways or use **‹ ›** beside the month (from the first month with a win, or
     this January, to this month); moving into another year moves the
     standings to that season, and picking a season moves the calendar to
     its last month. **Tap a day** for a pop-up with everyone's points at
@@ -817,36 +803,35 @@ on the tracker): everything works, but nothing is shared between phones.
   **tracker on top, music below**, locked (3.0.0: no handle between them):
   the tracker takes the height its tiles and rows need
   (`DesktopLayout.fitTracker`, from `TrackerScreen`'s own measure — fewer
-  mods, a shorter tracker), its header in line with the top bar's tiles,
+  mods, a shorter tracker), its header in line with the top toolbar,
   and the music takes the rest (`compact`: the songs open as a sheet
   beside the column, until the music has ≥ 392 px (its card 380 px plus
   the gap under it) — `SONGS_FROM` — and the list moves in under the
   player, `column`). The
   map and the settings column sit to the right, and the map stays usable
   while the tracker is open (the **Tracker** button opens and closes it).
-- **Tiles on top** (2.13.0): over the map, three tiles, 50 px tall —
-  *Pangaea* at the left (lined up with the map's left edge), the board
-  type (Open Sea / Sea Lanes) centred over the map — not the bar — and
-  who's signed in at the right (lined up with the map's right edge). When
-  the map is too narrow for the three in a row (the tracker or the music
-  beside it: under 600 px), *Pangaea* and who's signed in keep the top
-  row and the board type moves to a row of its own under them, still
-  centred (a container query); narrower still (a 900 px window with the
-  tracker open: under 300 px) the logo steps aside, and if that's not
-  enough the two give way — their names cut short, never overlapping. Over the settings column, the icons sit on
-  a tile of their own, spread across it. The settings column is a card,
-  with Tracker / New map under it.
+- **Map toolbar:** Pangaea and the account are on the left, Open Sea /
+  Sea Lanes is centered across the workspace. The desktop controls are
+  split view, Music, Settings, Season wins, and Help. A container query
+  moves board type below the toolbar when the workspace is narrow. The
+  map and docked tracker dividers stay aligned with the first row.
+- **Settings:** the toolbar gear slides the
+  sidebar away and back. It starts open and remembers the last choice on
+  this device (`desktopSettingsOpen` in `Sheet.js`). With Settings closed,
+  the map gets the sidebar's width and fits its board to the larger space.
+  Tracker and New map move to the map's bottom-right corner. The sidebar
+  keeps its saved width, and Escape from inside it returns focus to the
+  gear. Phones use their existing Settings button and modal sheet.
 - **Even gaps:** the map is 12 px from the left column's cards and 12 px
   from the settings column (before, 24 px on the left: the column's cards
   and the map each kept a margin — now `.app` starts a gap's width inside
   `--left-w`).
-- **Centred vertically:** every screen on desktop — the tracker in its
-  pane (column or music & tracker view), season wins, admin — sits in the
-  middle of its space when it's shorter, and scrolls from the top when it
-  isn't (`.screen-inner`: `min-height:100%`, a centred flex column). The
-  compact music pane centres its player and controls too.
-- **Drag to resize**, with two handles: the column's width and the
-  settings column's width (the split between tracker and music had a third
+- **Vertically centered:** season wins, admin, and the tracker in the
+  split view center their content when it fits. The docked tracker starts
+  at the top alongside the map. The compact music pane centers its player
+  and controls.
+- **Drag to resize**, with a handle for the left column and one for the
+  Settings sidebar when it is open (the split between tracker and music had a third
   until 3.0.0; each column
   handle sits in the middle of its gap and runs the window's full height
   — the settings one used to start under the top bar; a drag follows the
@@ -1066,9 +1051,10 @@ catan-pangea/                       ← deployed as-is to GitHub Pages
   src/ui/                           VIEWS
     BoardView.js                    SVG board renderer (concrete colors → exportable)
     SettingsPanel.js, controls.js   settings form; SegmentedControl, Stepper, CounterControl, holdRepeat
-    ScoreCard.js, Sheet.js          the score's one line (settings; a tap opens its parts); settings bottom-sheet / drawer
+    ScoreCard.js, Sheet.js          the score's one line (settings; a tap opens its parts); mobile sheet and desktop Settings toggle
     ThemeController.js, palette.js  paints the look on <html> (custom colors as properties; the browser bar); board colors
-    PlayerSettings.js               Settings → Player Settings (accent, theme, custom, Map animations, Sound effects)
+    PlayerSettings.js               Settings → Player Settings (photo, accent, theme, Map animations, Sound effects)
+    ProfilePhoto.js                 photo picker, client-side thumbnail, and shared avatar markup
     ColorPicker.js                  the color wheel pop-up (brightness, opacity, hex, preview, recent colors)
     imageExport.js, Toast.js, dom.js  PNG/share; toasts; h()/s() DOM builders
     VictoryOverlay.js               victory / defeat screen (crown / turd badges; no mini bar or frost while it's up)
@@ -1076,7 +1062,7 @@ catan-pangea/                       ← deployed as-is to GitHub Pages
     knights.js                      the battle's 8-bit knights: three tiers, standing (ready / victory / wounded), riding, the dust, after the clash (victor / fallen)
     Splash.js                       the intro ("Settlers of Catan") and "Welcome, Lord …"
     Sound.js                        sound effects made with Web Audio (tile clack, flip, pop, fanfare): timelines, mute (Player Settings), restarts after interruptions
-    AccountLine.js                  "Sam · Sign out" in the top bar
+    AccountLine.js                  avatar and Sign out in the top bar
     MusicBar.js                     docked YouTube player (IFrame API) following the shared playback: speaker / remote, songs sheet, playlist pop-up
     WinterEffect.js                 8-bit snow + frost that build up as WALKER fills
     badges.js                       8-bit season badges: the crown (first place) and the turd (everyone else)
@@ -1162,8 +1148,9 @@ ui/  ──intent──▶  app/  ──▶  engine/        (map)
 
 ```
 v1/
-  profiles/{profileId}:  { name, createdAt (ms), deviceId, archived?, look? }
+  profiles/{profileId}:  { name, createdAt (ms), deviceId, archived?, photo?, look? }
               (archived: true when archived; restore clears it. Wins and score snapshots keep the same profile id.)
+              (photo: optional 128 px JPEG data URL, capped at 24 KiB; removal clears the field.)
               (look: the person's Player Settings, game/looks.js — { theme?, accent?, at (ms) } since 2.12.0;
                2.13.0 adds customTheme?, customAccent? ("#rrggbbaa"), recent? (up to 5 of them, newest
                first — an array, which Firebase may hand back as an object keyed 0, 1, 2…),
@@ -1803,6 +1790,17 @@ shared crown in Season wins for a Dawn win. With the recommended clock,
 ## 11. Changelog
 
 Keep newest first. Every feature PR adds an entry and updates the sections above.
+
+- **3.2.0 — Game-night layout and profiles.** The desktop toolbar centers the
+  board-type switch and groups controls around the Settings gear. The
+  sidebar slides away to widen the map, moves Tracker and New map into
+  its bottom-right corner, and remembers whether it was open. The desktop
+  Season wins screen pairs a narrow standings table with a larger calendar.
+  Players can add or remove a photo in Player Settings for the picker and
+  open Today's Games from the avatar in the map toolbar. The toolbar
+  simplifies its icons, and the tracker divider lines up with the map.
+  Save map image moves to Advanced, and theme choices live in Player Settings.
+  Shared borders, corners and button styles carry across the app.
 
 - **3.1.4 — Room and tracker fixes.** The New Game form capitalizes
   Game and groups custom points with the other mods. Honor follows Karma &

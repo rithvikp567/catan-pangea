@@ -62,23 +62,15 @@
 <body>
   <div class="app" id="app">
     <header class="topbar">
-      <!-- Pangaea, the board type and who's signed in. On a phone: Pangaea's tile (who's signed in under
-           the name) and the board type's under it. On desktop, three tiles over the map: Pangaea on the
-           left, the board type centred with the map, who's signed in at the right — the board type on a
-           row of its own when the map is too narrow for that -->
-      <div class="top-tile"><div class="top-tile-in">
-        <div class="brand">
-          <!-- Pangaea: back to the day's games (the rooms) -->
-          <button class="brand-mark" id="roomsBtn" type="button" title="Today's games">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" fill="#3E6B48"/></svg>
-            <span class="brand-name">Pangaea</span>
-          </button>
-          <!-- who's signed in on this device: "Sam · Sign out" (AccountLine) -->
-          <span class="account" id="account" hidden></span>
-        </div>
-        <div class="mode" id="modeSwitch"></div>
-      </div></div>
-      <!-- the icons: a tile of their own (over the settings column on desktop) -->
+      <div class="brand">
+        <!-- Pangaea: back to today's games -->
+        <button class="brand-mark" id="roomsBtn" type="button" title="Today's Games">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" fill="#3E6B48"/></svg>
+          <span class="brand-name">Pangaea</span>
+        </button>
+        <span class="account" id="account" hidden></span>
+      </div>
+      <div class="mode" id="modeSwitch"></div>
       <div class="tools">
         <button class="icon-btn" id="installBtn" type="button" aria-label="Install the app" title="Install the app — full screen, no browser bars" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>
@@ -89,20 +81,17 @@
         <button class="icon-btn" id="splitBtn" hidden type="button" aria-label="Hide the map: tracker and music" title="Hide the map — tracker and music, half and half">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M12 4.5v15M6 9.5h3M6 12.5h3M6 15.5h2"/><path d="M15.2 10v5l3.8-2.5z" fill="currentColor" stroke-width="1.2"/></svg>
         </button>
-        <button class="icon-btn" id="winsBtn" type="button" aria-label="Season wins" title="Season wins" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>
-        </button>
         <button class="icon-btn" id="musicBtn" type="button" aria-label="Music" title="Music" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
         </button>
+        <button class="icon-btn" id="settingsGear" type="button" aria-label="Settings" title="Settings" aria-controls="panel" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3-.6 2.3a7.5 7.5 0 0 0-1.5.9l-2.3-.7-2 3.4 1.7 1.6a7.5 7.5 0 0 0 0 1.8l-1.7 1.6 2 3.4 2.3-.7a7.5 7.5 0 0 0 1.5.9l.6 2.3h4l.6-2.3a7.5 7.5 0 0 0 1.5-.9l2.3.7 2-3.4-1.7-1.6a7.5 7.5 0 0 0 0-1.8l1.7-1.6-2-3.4-2.3.7a7.5 7.5 0 0 0-1.5-.9L14 3z"/><circle cx="12" cy="11.4" r="2.6"/></svg>
+        </button>
+        <button class="icon-btn" id="winsBtn" type="button" aria-label="Season wins" title="Season wins" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>
+        </button>
         <button class="icon-btn" id="aboutBtn" type="button" aria-label="How it works" title="How it works">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
-        </button>
-        <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between the light and dark theme" title="Light / dark — more themes in Settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
-        </button>
-        <button class="icon-btn" id="shareBtn" type="button" aria-label="Save map image" title="Save map image">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>
         </button>
       </div>
     </header>
@@ -122,7 +111,7 @@
       <!-- the map score, one line (ui/ScoreCard.js; it says each new map to screen readers itself) -->
       <section class="score-card" id="scoreCard" aria-label="Map score"></section>
       <section id="settings"></section>
-      <!-- Player Settings (accent color, theme, map animations, sound effects): each person's own, and
+      <!-- Player Settings (profile photo, accent color, theme, map animations, sound effects): each person's own, and
            they follow them to every device they sign in on (ui/PlayerSettings.js) -->
       <section class="look" id="look" aria-label="Player Settings"></section>
     </aside>
@@ -192,7 +181,7 @@ v1 = 3A − S + 3 − 3L      (the generator fills lakes, so L = 0)</pre>
       <h3>Game tracker</h3>
       <p>Tap <b>Tracker</b> during the game. Everyone joins with their profile and a color nobody else has. <b>New map</b> starts a fresh game for everyone and keeps their seats, colors and season wins. The tracker shows victory points, knights on the main island and off island, and cities. With <b>Karma &amp; Robber</b> on, it also shows each player's honor coin (flip your own), karma and the robber. <b>Abstain</b> adds 1 to karma and makes the robber worth one more (up to 3). <b>Rob</b> takes its value off karma and starts it over at 1.</p>
       <p><b>WALKER</b> gets a letter each time a 7 is rolled with the barbarians — tap <b>+</b>. As the word fills, the letters shake harder and winter sets in on every phone: pixel snow and frost. <b>+</b> on the full word starts it over and the snow melts away.</p>
-      <p>On another phone or computer, pick your profile on the welcome screen: if you're in the game you're straight back at the tracker. Your name and <b>Sign out</b> sit next to Pangaea at the top.</p>
+      <p>On another phone or computer, pick your profile on the welcome screen. If you're in the game, you go straight back to the tracker. Tap your photo or initials to open <b>Today's Games</b>. Add or change your photo in <b>Player Settings</b>.</p>
       <p><b>Season wins</b> (the trophy at the top) shows the standings and, under them, a calendar: each day shows who won it — tap the day for everyone's points at that win. Swipe the calendar, or use the arrows under it, for other months. The music is out of the way while it's open: on the device playing it, it pauses and plays on when you leave — and a play pressed on another phone meanwhile waits for you to leave, instead of bringing the player back.</p>
 
       <h3>Music</h3>
@@ -219,7 +208,7 @@ v1 = 3A − S + 3 − 3L      (the generator fills lakes, so L = 0)</pre>
           <tr><td>Optimiser</td><td>How long to anneal. Thorough is tighter but slower on a phone.</td></tr>
           <tr><td>Replay a seed</td><td>Same seed + same settings = the identical board.</td></tr>
           <tr><td>Accent color</td><td>Player Settings. The color of the buttons, outlines and whatever's picked or playing. Graphite is the original black-and-white look; <b>Custom</b> opens a color wheel with an opacity slider and your last five custom colors.</td></tr>
-          <tr><td>Theme</td><td>Player Settings. Light, Sand or Mist; Dark, Hearth or Midnight — or <b>Custom</b>: any color as the background, the rest worked out from it. Until you pick one it follows the phone's own light / dark setting. The light / dark button at the top swaps to the partner theme (Sand ⇄ Hearth, Mist ⇄ Midnight).</td></tr>
+          <tr><td>Theme</td><td>Choose Light, Sand, Mist, Dark, Hearth, Midnight, or <b>Custom</b> in Player Settings. Until you pick one, the theme follows your device's light or dark setting.</td></tr>
           <tr><td>Map animations</td><td>Player Settings. Off: a new map just appears on your devices instead of building itself in.</td></tr>
           <tr><td>Sound effects</td><td>Player Settings. The build's clacks and pops and the welcome's fanfare — never the music.</td></tr>
         </tbody>

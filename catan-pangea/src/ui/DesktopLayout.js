@@ -15,7 +15,7 @@
  * The left column appears when the tracker or the music is open. The
  * music is the 200 × 200 player with its controls beside it; alone it has
  * the song list under it, and with the tracker open the column splits —
- * tracker on top, its header in line with the top bar's tiles, as tall as
+ * tracker on top, its header in line with the map toolbar, as tall as
  * it needs (TrackerScreen reports it: fitTracker — fewer mods, a shorter
  * tracker), and the music below in the rest (the list moves into a sheet
  * until the music has room for it). The split isn't dragged (3.0.0). The

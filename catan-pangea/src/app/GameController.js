@@ -103,6 +103,15 @@ export class GameController {
     });
   }
 
+  /** Save a photo for the profile that selected it. */
+  saveProfilePhoto(id, photo){
+    if(!this.service || this.me?.id !== id) return Promise.resolve(false);
+    return this.#run(async () => {
+      await this.service.setProfilePhoto(id, photo);
+      return true;
+    });
+  }
+
   /* ---------- rooms ---------- */
 
   /**

@@ -112,17 +112,17 @@
      neutral pressed states and outlines, the blue focus ring */
   --accent-text: var(--accent);       /* what's picked or playing, as text */
   --accent-soft: var(--surface-2);    /* behind what's pressed or playing */
-  --accent-line: var(--line);         /* the outline of cards, buttons and fields */
+  --accent-line: var(--line);         /* accented outlines on interactive details */
   --focus:       var(--focus-ring);
 
   /* cards — the tracker's sections, the map and the music: a gap from the
      screen's edges and from each other */
-  --card-radius: 16px;
+  --card-radius: 12px;
   --card-gap:    12px;
   --map-bg:      var(--surface);      /* the map's card */
   --board-gap:   var(--map-bg);       /* the gutter between the hexes: the card behind them */
 
-  --radius: 12px;
+  --radius: 8px;
 
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
           system-ui, Roboto, "Helvetica Neue", sans-serif;

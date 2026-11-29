@@ -37,7 +37,6 @@ import { Router } from "./Router.js";
 import { InstallHelper, IOS_STEPS } from "./InstallHelper.js";
 import { createStore } from "../sync/createStore.js";
 import { COUNTERS, colorById } from "../game/rules.js";
-import { flipTheme } from "../game/looks.js";
 import { SegmentedControl } from "../ui/controls.js";
 import { BoardView } from "../ui/BoardView.js";
 import { ScoreCard } from "../ui/ScoreCard.js";
@@ -117,14 +116,18 @@ export class App {
     addEventListener("pagehide", () => this.look.flush());
     document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") this.look.flush(); });
     this.boardView = new BoardView(this.dom.board);
-    this.sheet = new Sheet($("panel"), $("scrim"), { opener:$("settingsBtn"), closer:$("sheetClose") });
+    this.sheet = new Sheet($("panel"), $("scrim"), {
+      opener:$("settingsBtn"), closer:$("sheetClose"), desktopOpener:$("settingsGear"), storage:this.identity.storage,
+    });
     this.scoreCard = new ScoreCard($("scoreCard"));
     this.panel = new SettingsPanel($("settings"), {
       settings:this.settings,
       onChange:patch => this.update(patch),
       onReplaySeed:seed => { this.sheet.close(); this.newGame({ seed }); },
+      onSaveImage:() => this.#saveImage(),
     });
     this.playerSettings = new PlayerSettings($("look"), {
+      game:this.game,
       onPick:patch => {
         this.look.pick(patch);
         if(patch.sounds === true) this.sound.preview();     /* a pop: this is what it sounds like (and that it works) */
@@ -179,6 +182,7 @@ export class App {
     deps.layout = this.layout;     /* the tracker's back button leaves the music & tracker view */
     this.account = new AccountLine($("account"), {
       game:this.game,
+      onOpenRooms:() => this.router.go("rooms"),
       onSignOut:() => { this.game.signOut(); this.router.go("join"); },
       onSignIn:() => this.router.go("join"),
     });
@@ -445,24 +449,12 @@ export class App {
     this.install.onChange(syncFullscreen);
     syncFullscreen();
     fsBtn.addEventListener("click", () => this.install.toggleFullscreen());
-    /* the top bar's light / dark switch: the theme's partner in the other family (Sand ⇄ Hearth) —
-       a pick like any other, so it's saved for whoever's signed in */
-    const themeBtn = $("themeBtn");
-    const syncThemeBtn = () => {
-      const to = this.theme.scheme === "dark" ? "light" : "dark";
-      themeBtn.setAttribute("aria-label", `Switch to the ${to} theme`);
-      themeBtn.title = `Switch to the ${to} theme — more themes in Settings`;
-    };
-    themeBtn.addEventListener("click", () => this.look.pick({ theme:flipTheme(this.look.current.theme, this.theme.scheme === "dark") }));
     /* the board bakes its colors in: recolor it in place (a new map's build animation carries on),
        and the snow has a palette for each family */
     this.theme.onChange(({ colors }) => {
       if(colors){ this.boardView.recolor(readBoardPalette()); this.winter.refreshTheme(); }
-      syncThemeBtn();
       this.playerSettings.sync(this.look.current);   /* (no theme picked: Light or Dark shows picked, as the device is set) */
     });
-    syncThemeBtn();
-    $("shareBtn").addEventListener("click", () => this.#saveImage());
     $("aboutBtn").addEventListener("click", () => this.dom.about.showModal());
     this.dom.about.querySelector("[data-close]").addEventListener("click", () => this.dom.about.close());
     this.dom.about.addEventListener("click", e => { if(e.target === this.dom.about) this.dom.about.close(); });

@@ -4,7 +4,7 @@
                                    settings in a bottom sheet
      landscape & short             phone landscape — board left, slim rail right,
                                    settings in a side drawer
-     ≥ 900 wide & ≥ 560 tall       desktop — settings always visible on the right
+     ≥ 900 wide & ≥ 560 tall       desktop — collapsible settings on the right
    The board SVG scales to its box (viewBox + meet), so it always fits
    without scrolling.
    ========================================================================== */
@@ -34,28 +34,22 @@ button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
-/* the top bar: tiles, like the map's card — Pangaea (and who's signed in), the board type, the
-   icons. On a phone each is a tile of its own (the brand and the icons in a row, the board type
-   under them); on desktop Pangaea and the board type share one over the map (below) */
+/* On a phone, the brand and tools sit side by side, with board type beneath them. */
 .topbar{
   grid-area:top;
   /* Pangaea and who's signed in get the room they need first, short of squeezing the icons under
      26 px each; the icons share the rest, up to 40 px each */
   display:grid; grid-template-columns:minmax(0, max-content) minmax(min-content, 1fr); grid-template-areas:"brand tools" "mode mode";
   align-items:stretch; gap:8px;
-  padding:10px var(--card-gap) 4px;                  /* (lined up with the map's card) */
-}
-.top-tile, .top-tile-in{ display:contents; }
-.brand, .tools, .topbar .mode .segmented{
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--card-radius);
+  margin:0 var(--card-gap); padding:8px 0;
+  border-bottom:1px solid var(--line);
 }
 .brand{
   grid-area:brand; min-width:0;
   display:flex; align-items:center; gap:10px; padding:4px 12px 4px 10px;
   font-weight:650; font-size:17px; letter-spacing:-.01em;
 }
-/* the logo and the name; "Sam · Sign out" (AccountLine) right of them — under the name on a phone, where
-   the icons need the row; a tile of its own at the right on desktop */
+/* The account line sits under the brand on narrow phones. */
 .brand-mark{ display:flex; align-items:center; gap:8px; min-width:0; }
 /* Pangaea is a button: back to today's games */
 button.brand-mark{ font:inherit; color:inherit; background:none; border:0; margin:0; padding:0; cursor:pointer; text-align:left; border-radius:8px; }
@@ -63,13 +57,14 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
 @media (hover:hover){ button.brand-mark:hover .brand-name{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; } }
 .brand svg{ width:20px; height:20px; flex:none; }
 .brand-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.account{ display:inline-flex; align-items:baseline; gap:5px; min-width:0; font-size:13.5px; font-weight:500; letter-spacing:0; color:var(--ink-3); white-space:nowrap; }
-.account-name{ min-width:0; max-width:14ch; overflow:hidden; text-overflow:ellipsis; color:var(--ink-2); font-weight:600; }
+.account{ display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:500; letter-spacing:0; color:var(--ink-2); white-space:nowrap; }
+.account .profile-avatar{ --avatar-size:26px; font-size:11px; }
 .account-btn{
-  flex:none; margin:-6px -4px; padding:6px 4px; border:0; background:none; cursor:pointer;
-  color:var(--ink-2); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px;
+  flex:none; padding:4px; border:0; border-radius:var(--radius); background:none; cursor:pointer;
+  color:var(--ink-2); font:inherit; font-weight:550;
 }
-.account-btn:hover{ color:var(--ink); }
+.account-btn:hover{ color:var(--ink); background:var(--surface-2); }
+.account-profile{ display:grid; place-items:center; padding:2px; border-radius:50%; }
 @media (max-width:599px), (orientation:landscape) and (max-height:559px){
   /* the logo beside two lines: the name, and who's signed in under it */
   .brand{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto; align-items:center; gap:1px 8px; line-height:1.15; }
@@ -81,26 +76,26 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
   .brand-name{ grid-column:2; grid-row:1; }
   .account{ grid-column:2; grid-row:2; position:relative; }
   .account{ justify-self:start; font-size:12px; max-width:100%; }
+  .account .profile-avatar{ --avatar-size:20px; font-size:10px; }
 }
 /* a narrow phone: the logo steps aside so the icons keep their room */
 @media (max-width:399px) and (orientation:portrait){ .brand svg{ display:none; } .brand{ padding:4px 10px; column-gap:0; } }
-/* the icons: their tile hugs them at the right, and they shrink rather than wrap (seven on a 360 px phone):
+/* The tools hug the right edge and shrink when needed (seven on a 360 px phone):
    no padding lets each go down to its 26 px minimum (a button's own padding held them at 32 px and cut
    the name beside them short); the grid track inside gives each 40 px when there's room */
 .tools{ grid-area:tools; justify-self:end; max-width:100%; min-width:0; display:flex; align-items:center; gap:2px; padding:2px; }
 .tools .icon-btn{ flex:0 1 40px; width:auto; min-width:26px; padding:0; grid-template-columns:minmax(26px, 40px); }
+#splitBtn, #settingsGear{ display:none; }
 .topbar .mode{ grid-area:mode; contain:inline-size; }   /* (its row's width is the bar's: the switch doesn't hold the icons' column wide) */
-/* the board type's switch is its own tile: what's picked in the accent's tint */
-.topbar .mode .segmented{ padding:3px; }
-.topbar .mode .seg{ border-radius:12px; }
-.topbar .mode .seg[aria-checked="true"]{ background:var(--accent-soft); box-shadow:none; }
+.topbar .mode .segmented{ padding:3px; border:1px solid var(--line); }
+.topbar .mode .seg[aria-checked="true"]{ background:var(--surface); color:var(--ink); box-shadow:none; }
 
 .stage{
   /* the map: a card, like the tracker's sections (the hexes' gutters are its color: --board-gap) */
   grid-area:stage; position:relative;
   min-height:0; min-width:0;
   display:flex; padding:4px; margin:4px var(--card-gap) 0;
-  background:var(--map-bg); border:1px solid var(--accent-line); border-radius:var(--card-radius);
+  background:var(--map-bg); border:1px solid var(--line); border-radius:var(--card-radius);
 }
 /* (the SVG clips itself to its box: rounded, so a new map's tiles fly in from inside the card's corners) */
 .board{ flex:1; width:100%; height:100%; display:block; border-radius:calc(var(--card-radius) - 5px); }
@@ -124,12 +119,14 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
 .btn{
   position:relative; overflow:hidden;
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  min-height:48px; padding:0 18px;
-  border:1px solid var(--accent-line); border-radius:var(--radius);
+  min-height:44px; padding:0 16px;
+  border:1px solid var(--line); border-radius:var(--radius);
   background:var(--surface); color:var(--ink);
   font-weight:600; cursor:pointer; user-select:none;
 }
 .btn:active{ transform:scale(.985); }
+.btn:disabled{ opacity:.5; cursor:default; }
+@media (hover:hover){ .btn:where(:not(.primary,.rob-btn,:disabled)):hover{ background:var(--surface-2); } }
 .btn svg{ flex:none; width:18px; height:18px; }
 /* filled with the accent over the card color, so a see-through custom accent looks the same anywhere
    (and its text color, worked out for it there, reads: game/colors.js) */
@@ -145,7 +142,7 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
 
 .icon-btn{
   width:40px; height:40px; display:grid; place-items:center;
-  border:0; border-radius:10px; background:transparent; color:var(--ink-2); cursor:pointer;
+  border:0; border-radius:var(--radius); background:transparent; color:var(--ink-2); cursor:pointer;
 }
 .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
 .icon-btn svg{ width:20px; height:20px; }
@@ -153,11 +150,11 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
 /* ---------- segmented control ---------- */
 .segmented{
   display:flex; gap:2px; padding:3px;
-  background:var(--surface-2); border-radius:11px;
+  background:var(--surface-2); border-radius:var(--radius);
 }
 .segmented .seg{
   flex:1 1 0; min-width:0; min-height:38px; padding:0 10px;
-  border:0; border-radius:8px; background:transparent;
+  border:0; border-radius:calc(var(--radius) - 2px); background:transparent;
   color:var(--ink-2); font-size:14px; font-weight:550;
   cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   transition:background .15s, color .15s;
@@ -172,7 +169,7 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
 .stepper{ display:flex; align-items:center; gap:8px; }
 .stepper button{
   position:relative; width:28px; height:28px; flex:none; padding:0;
-  border:1px solid var(--accent-line); border-radius:50%;
+  border:1px solid var(--line); border-radius:var(--radius);
   background:var(--surface); line-height:1; cursor:pointer;
   display:grid; place-items:center; user-select:none;
 }
@@ -189,7 +186,7 @@ button.brand-mark:focus-visible{ outline:2px solid var(--accent); outline-offset
   /* phone: a bottom sheet (floating above the music's card, music.css) */
   position:fixed; z-index:30; left:0; right:0; bottom:0;
   max-height:86vh; max-height:86dvh; overflow-y:auto; overscroll-behavior:contain;
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:20px; box-shadow:var(--shadow);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--card-radius); box-shadow:var(--shadow);
   padding:6px 18px 18px;
   transform:translateY(calc(100% + var(--music-h, 0px) + 48px)); visibility:hidden;   /* (rises from behind the music) */
   transition:transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear .26s;
@@ -228,7 +225,7 @@ details.advanced .group{ border-top:0; padding-top:4px; }
 .seed-row{ display:flex; gap:8px; }
 .seed-row input{
   flex:1; min-width:0; min-height:44px; padding:0 12px;
-  border:1px solid var(--accent-line); border-radius:10px; background:var(--bg);
+  border:1px solid var(--line); border-radius:var(--radius); background:var(--bg);
   font-size:16px;   /* ≥16px stops iOS zooming on focus */
 }
 .seed-row .btn{ min-height:44px; }
@@ -238,9 +235,14 @@ details.advanced .group{ border-top:0; padding-top:4px; }
    colors it as itself (a custom one: its colors as properties, from game/colors.js) */
 .look-group{ display:flex; flex-direction:column; gap:10px; }
 .look-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.section-title{ margin:0; font-size:12px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+.section-title{ margin:0; font-size:13px; font-weight:650; color:var(--ink); }
 .look-value{ font-size:13px; font-weight:600; color:var(--ink-2); }
 details.player-settings .group{ gap:20px; }
+.photo-editor, .photo-actions{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.photo-preview{ --avatar-size:44px; }
+.photo-actions .btn{ min-height:36px; padding-inline:10px; font-size:13px; }
+.photo-actions .link-btn{ min-height:36px; font-size:13px; text-decoration:none; }
+.photo-actions .link-btn:hover{ text-decoration:underline; }
 /* the eight accents, then Custom at the end of the row */
 .accent-row{ display:flex; align-items:center; gap:4px; }
 .accent-grid{ flex:1 1 auto; min-width:0; display:grid; grid-template-columns:repeat(8, minmax(0, 40px)); justify-content:space-between; gap:2px; }
@@ -287,8 +289,7 @@ details.player-settings .group{ gap:20px; }
 /* Custom: a full-width tile under the six */
 .theme-custom{ flex-direction:row; align-items:center; gap:10px; padding:5px 12px 5px 5px; }
 .theme-custom .theme-thumb{ flex:0 0 33%; }
-.theme-custom .theme-name{ text-align:left; }
-.theme-hint{ margin-left:auto; font-size:12px; font-weight:500; color:var(--ink-3); }
+.theme-custom .theme-name{ margin-left:auto; }
 
 /* Map animations, Sound effects: a label and a switch */
 .look-toggles{ gap:2px; }
@@ -308,7 +309,7 @@ details.player-settings .group{ gap:20px; }
 /* ---------- the color picker (ui/ColorPicker.js): a pop-up, round the music player like every overlay ---------- */
 dialog.picker{
   width:min(340px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow-y:auto; padding:0;
-  border:1px solid var(--accent-line); border-radius:20px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--card-radius); background:var(--surface); color:var(--ink);
   box-shadow:var(--shadow);
 }
 dialog.picker::backdrop{ background:rgb(0 0 0 / .35); }
@@ -345,7 +346,7 @@ dialog.picker::backdrop{ background:rgb(0 0 0 / .35); }
 .picker-range::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#fff; border:0; box-shadow:0 0 0 1px rgb(0 0 0 / .3), 0 1px 4px rgb(0 0 0 / .35); }
 .picker-out{ display:flex; align-items:center; gap:10px; }
 .picker-hex{
-  flex:1 1 auto; min-width:0; min-height:40px; padding:0 12px; border:1px solid var(--accent-line); border-radius:10px;
+  flex:1 1 auto; min-width:0; min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:var(--radius);
   background:var(--bg); color:var(--ink); font:500 16px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-transform:uppercase;
 }
 .picker-preview{ flex:0 0 132px; }
@@ -455,9 +456,8 @@ dialog.about::backdrop{ background:rgb(0 0 0 / .45); }
     grid-template-rows:auto minmax(0,1fr) auto;
     grid-template-areas:"stage top" "stage ." "stage dock";
   }
-  /* the rail's tiles, one under another: Pangaea, the icons, the board type */
-  .topbar{ padding:var(--card-gap) 10px 0 0; gap:6px; grid-template-columns:minmax(0,1fr); grid-template-areas:"brand" "tools" "mode"; }
-  .brand, .tools, .topbar .mode .segmented{ border-radius:12px; }
+  /* Rail order stays the same in a short landscape window. */
+  .topbar{ margin:0; border:0; padding:var(--card-gap) 10px 0 0; gap:6px; grid-template-columns:minmax(0,1fr); grid-template-areas:"brand" "tools" "mode"; }
   .brand{ padding:4px 10px; font-size:14px; column-gap:6px; }
   .brand svg{ width:16px; height:16px; }
   .topbar .mode .segmented{ padding:2px; }
@@ -483,72 +483,93 @@ dialog.about::backdrop{ background:rgb(0 0 0 / .45); }
 }
 
 /* ==========================================================================
-   Desktop: settings always visible.
+   Desktop map workspace and settings sidebar.
    ========================================================================== */
 @media (min-width:900px) and (min-height:560px){
+  body{ --settings-track:var(--panel-w, 340px); --desktop-toolbar-height:56px; }
+  body[data-settings-closed]{ --settings-track:0px; }
   .app{
-    grid-template-columns:minmax(0,1fr) var(--panel-w, 340px);   /* DesktopLayout: drag to resize */
+    --settings-slide:.24s;
+    container:map-workspace / inline-size;
+    grid-template-columns:minmax(0,1fr) var(--settings-track);
     grid-template-rows:auto minmax(0,1fr) auto;
     grid-template-areas:"top top" "stage panel" "stage dock";
+    overflow:clip;
+    transition:grid-template-columns var(--settings-slide) cubic-bezier(.2,.8,.2,1);
   }
-  /* the top bar: tiles, 50 px tall. Over the map, three — Pangaea on the left, the board type in the
-     middle (centred with the map), who's signed in at the right; over the settings column, the icons,
-     the same width as it. A map too narrow for the three in a row (the tracker or the music beside
-     it) puts the board type on a row of its own, centred under the other two (.top-tile is a
-     container: its own width decides) */
-  .topbar{
-    grid-template-columns:minmax(0,1fr) var(--panel-w, 340px); grid-template-areas:"tile tools"; gap:0;
-    align-items:start; padding:var(--card-gap) 0 0;
-  }
-  .top-tile{ grid-area:tile; display:block; container-type:inline-size; min-width:0; margin:0 var(--card-gap); }
-  /* (a longer name than usual: the board type gives way, then narrows — never under a tile beside it) */
-  .top-tile-in{
-    display:grid; grid-template-columns:minmax(max-content, 1fr) minmax(0, 280px) minmax(max-content, 1fr);
-    grid-template-areas:"brand mode account"; align-items:stretch; gap:12px;
-  }
-  .top-tile .brand{ display:contents; }
-  .top-tile .brand-mark, .top-tile .account{
-    min-height:50px; background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--card-radius);
-  }
-  .top-tile .brand-mark{ grid-area:brand; justify-self:start; padding:0 18px 0 14px; }
-  .top-tile .account{ grid-area:account; justify-self:end; align-items:center; padding:0 16px; }
-  .topbar .mode{ grid-area:mode; width:auto; min-width:0; }
-  .topbar .mode .segmented{ height:100%; min-height:50px; padding:4px; }
-  .topbar .mode .seg{ border-radius:11px; }
-  @container (max-width:599px){
-    /* (narrower still — a 900 px window with the tracker open — both give way, the names cut short, never overlapping) */
-    .top-tile-in{
-      grid-template-columns:minmax(0, max-content) minmax(0, max-content); justify-content:space-between;
-      grid-template-areas:"brand account" "mode mode"; row-gap:8px;
-    }
-    .top-tile .brand-mark, .top-tile .account{ max-width:100%; }
-    .top-tile-in .mode{ justify-self:center; width:min(280px, 100%); }
-  }
-  /* (the narrowest — a 900 px window with the tracker open: the logo steps aside, as on a narrow phone) */
-  @container (max-width:299px){
-    .top-tile-in{ column-gap:8px; }
-    .top-tile .brand svg{ display:none; }
-    .top-tile .brand-mark, .top-tile .account{ padding:0 8px; }
-  }
-  .tools{ justify-self:stretch; min-height:50px; margin:0 var(--card-gap) 0 0; padding:4px 6px; justify-content:space-evenly; }
-  .stage{ margin:var(--card-gap); padding:12px; }
-  .board{ border-radius:calc(var(--card-radius) - 13px); }
+  body.is-resizing .app{ transition:none; }
 
-  /* the settings column: a tile too, beside the map's (the gap between them is the map's margin) */
-  .panel{
-    position:static; transform:none; visibility:visible; transition:none;
-    max-height:none; box-shadow:none; border-radius:var(--card-radius);
-    margin:var(--card-gap) var(--card-gap) 0 0;
-    padding:4px 18px 8px;
+  .topbar{
+    position:relative;
+    grid-template-columns:minmax(0,1fr) 216px minmax(0,1fr); grid-template-areas:"brand mode tools";
+    grid-template-rows:var(--desktop-toolbar-height);
+    align-items:center; gap:8px; padding:0 4px;
+    border-bottom:0;
   }
-  .dock{ padding:var(--card-gap) var(--card-gap) var(--card-gap) 0; }
+  /* Keep the divider with the toolbar row when the board type wraps beneath it. */
+  .topbar::after{
+    content:""; position:absolute; left:0; right:0; top:calc(var(--desktop-toolbar-height) - 1px);
+    border-bottom:1px solid var(--line); pointer-events:none;
+  }
+  .topbar :is(.brand, .tools){ background:none; border:0; padding:0; }
+  .topbar .brand{ display:flex; gap:12px; }
+  .topbar .brand-mark{ flex:none; min-height:36px; }
+  .topbar .account{ gap:6px; }
+  .topbar .mode .seg{ min-height:32px; }
+  .tools{ justify-content:center; }
+  .tools .icon-btn{ flex:0 0 36px; width:36px; height:36px; }
+  .tools .icon-btn svg{ width:18px; height:18px; }
+  #splitBtn, #settingsGear{ display:grid; }
+  #settingsGear[aria-expanded="true"]{ background:var(--surface-2); color:var(--ink); }
+
+  @container map-workspace (max-width:779px){
+    .topbar{
+      grid-template-columns:minmax(0,1fr) max-content; grid-template-areas:"brand tools" "mode mode";
+      grid-template-rows:var(--desktop-toolbar-height) auto;
+    }
+    .topbar .mode{ width:min(216px,100%); justify-self:center; }
+  }
+  @container map-workspace (max-width:559px){
+    .topbar .brand{ flex-direction:column; align-items:flex-start; gap:0; }
+    .topbar .brand-mark{ min-height:24px; }
+    .topbar .account{ width:100%; font-size:12px; }
+    .topbar .account .profile-avatar{ --avatar-size:20px; }
+  }
+
+  .stage{
+    margin:var(--card-gap); padding:clamp(16px, 4vh, 36px);
+    transition:padding var(--settings-slide) cubic-bezier(.2,.8,.2,1);
+  }
+  .board{ border-radius:var(--radius); }
+
+  /* The panel keeps its saved width as its grid track slides past the edge. */
+  .panel{
+    grid-area:panel; justify-self:start;
+    position:static; width:calc(var(--panel-w, 340px) - var(--card-gap));
+    transform:none; visibility:visible; transition:visibility 0s;
+    max-height:none; box-shadow:none;
+    margin:var(--card-gap) var(--card-gap) 0 0;
+    padding:8px 16px;
+  }
+  .dock{ gap:8px; padding:var(--card-gap) var(--card-gap) var(--card-gap) 0; }
+  .dock .btn{ min-height:40px; padding:0 12px; font-size:14px; }
+  body[data-settings-closed] .panel{ visibility:hidden; transition-delay:var(--settings-slide); }
+  body[data-settings-closed] .stage{ padding:8px; }
+  body[data-settings-closed] .dock{
+    grid-area:stage; align-self:end; justify-self:end; z-index:1;
+    margin:0 calc(var(--card-gap) + 12px) calc(var(--card-gap) + 12px) 0; padding:0;
+  }
+  body[data-settings-closed] .stage-note{ bottom:60px; }
+  @container map-workspace (max-width:739px){
+    body[data-settings-closed] .stage{ padding-bottom:60px; }
+  }
 
   .sheet-head .icon-btn, #settingsBtn, .scrim{ display:none !important; }
   .sheet-head{ position:static; padding-top:10px; background:transparent; }
 
   dialog.about{
     width:min(720px, calc(100% - 48px)); height:auto; max-height:calc(100% - 48px);
-    margin:auto; border-radius:16px; box-shadow:var(--shadow);
+    margin:auto; border-radius:var(--card-radius); box-shadow:var(--shadow);
   }
   .about-head{ padding-top:14px; }
 }

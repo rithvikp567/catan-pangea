@@ -6,6 +6,7 @@
  * the profiles, with secondary links underneath.
  */
 import { h } from "../dom.js";
+import { profileAvatar } from "../ProfilePhoto.js";
 import { Screen } from "./Screen.js";
 import { NAME_MAX } from "../../game/rules.js";
 import { syncStatusPill, icon, ICONS } from "./widgets.js";
@@ -18,7 +19,8 @@ export class JoinScreen extends Screen {
     const brand = h("div", { class:"join-brand" }, icon(ICONS.brand, "join-logo"), "Pangaea");
     this.body.append(h("header", { class:"join-hero" }, brand, this.heading));
 
-    this.profileList = h("div", { class:"profile-list", role:"list" });
+    this.profileList = h("ul", { class:"profile-list" });
+    this.profilesShown = null;
     this.nameInput = h("input", {
       type:"text", maxlength:NAME_MAX, placeholder:"New player? Your name", autocomplete:"nickname",
       autocapitalize:"words", "aria-label":"Your name", enterkeyhint:"done",
@@ -55,15 +57,21 @@ export class JoinScreen extends Screen {
     this.installAction.hidden = mode !== "prompt";
 
     const profiles = state.activeProfiles, canCreate = game.canCreateProfile;
-    this.profileList.replaceChildren(...profiles.map(p => h("button", {
-      type:"button", role:"listitem", class:"profile-row",
-      "aria-pressed":String(me?.id === p.id), onClick:() => this.#pick(p.id),
-    },
-      h("span", { class:"avatar", "data-colored":"false" }, p.name.slice(0, 1).toUpperCase()),
-      h("span", { class:"profile-name" }, p.name, p.deviceId === game.identity.deviceId ? h("small", {}, "This device") : null),
-      icon(ICONS.chevronRight, "row-chevron"))));
-    if(!profiles.length) this.profileList.append(h("p", { class:"empty" }, canCreate ? "No players yet — add the first one below." : "No active players."));
     this.createForm.hidden = !canCreate;
+    if(this.profilesShown?.length === profiles.length && this.selectedId === me?.id && this.couldCreate === canCreate
+      && profiles.every((p, i) => {
+        const prev = this.profilesShown[i];
+        return p.id === prev.id && p.name === prev.name && p.photo === prev.photo && p.deviceId === prev.deviceId;
+      })) return;
+    this.profilesShown = profiles;
+    this.selectedId = me?.id;
+    this.couldCreate = canCreate;
+    this.profileList.replaceChildren(...profiles.map(p => h("li", {}, h("button", {
+      type:"button", class:"profile-row", "aria-pressed":String(me?.id === p.id), onClick:() => this.#pick(p.id),
+    }, profileAvatar(p),
+      h("span", { class:"profile-name" }, p.name, p.deviceId === game.identity.deviceId ? h("small", {}, "This device") : null),
+      icon(ICONS.chevronRight, "row-chevron")))));
+    if(!profiles.length) this.profileList.append(h("li", { class:"empty" }, canCreate ? "No players yet — add the first one below." : "No active players."));
   }
 
   /** Signing in: "Welcome, Lord Sam", then today's games. */
