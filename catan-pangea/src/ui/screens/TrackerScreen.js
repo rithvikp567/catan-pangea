@@ -76,7 +76,7 @@ export class TrackerScreen extends Screen {
     this.join = h("button", { type:"button", class:"link-btn tracker-join", hidden:true,
       onClick:() => this.router.go(this.game.me ? "seat" : "join") });
     this.empty = h("div", { class:"card empty" }, h("p", {}, "No game open."),
-      h("button", { type:"button", class:"btn", onClick:() => this.router.go("rooms") }, "Today's games"));
+      h("button", { type:"button", class:"btn", onClick:() => this.router.go("rooms") }, "Today's Games"));
     this.vpList = h("div", { class:"vp-list" });
 
     /* shared counters as compact tiles — a label over a stepper; bounds follow the table size */

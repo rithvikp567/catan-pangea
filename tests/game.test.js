@@ -291,6 +291,29 @@ test("admin: archiving hides a player from the roster and standings but preserve
   assert.deepEqual(s.winsFor(season).map(r => [r.profile.name, r.wins, r.leader]), [["Alice", 2, true], ["Bob", 1, false], ["Carol", 0, false]]);
 });
 
+test("profile photos sync independently of appearance and can be removed", async () => {
+  const jpeg = "data:image/jpeg;base64,/9j/2Q==";
+  const laptop = new GameService(store, { deviceId:"dev-a-laptop", now:() => NOW });
+  await assert.rejects(alice.setProfilePhoto(ids.alice, "https://example.com/profile.jpg"), e => e.code === "bad-photo");
+  await assert.rejects(alice.setProfilePhoto(ids.alice, jpeg + "A".repeat(25 * 1024)), e => e.code === "bad-photo");
+  await Promise.all([alice.setProfilePhoto(ids.alice, jpeg), laptop.setLook(ids.alice, { accent:"forest" })]);
+  const read = async () => (await laptop.state()).profile(ids.alice);
+  assert.equal((await read()).photo, jpeg);
+  assert.equal((await read()).look.accent, "forest");
+  assert.equal(await laptop.setProfilePhoto(ids.alice, jpeg), false);
+
+  await carol.setProfileArchived(ids.alice, true);
+  await assert.rejects(alice.setProfilePhoto(ids.alice, null), e => e.code === "no-profile");
+  await carol.setProfileArchived(ids.alice, false);
+  assert.equal((await read()).photo, jpeg);
+  await laptop.setProfilePhoto(ids.alice, null);
+  assert.equal((await read()).photo, undefined);
+  assert.equal((await read()).look.accent, "forest");
+  await alice.removeProfile(ids.alice);
+  await assert.rejects(laptop.setProfilePhoto(ids.alice, jpeg), e => e.code === "no-profile");
+  assert.equal(await read(), null);
+});
+
 test("look: saved on the profile (every device signed in to it reads it), merged field by field; same value is a no-op", async () => {
   const laptop = new GameService(store, { deviceId:"dev-a-laptop", now:() => NOW + 5 });   /* Alice's second device */
   assert.equal(await alice.setLook(ids.alice, { theme:"hearth" }), true);

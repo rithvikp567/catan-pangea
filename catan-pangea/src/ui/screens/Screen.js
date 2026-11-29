@@ -4,7 +4,7 @@
  * GameState in render(). Subclasses override build() and render().
  *
  * Two layouts: "page" (sticky header: the back button with the title,
- * and the actions — the default; on the tracker they're tiles) and "centered" (no header; the subclass places
+ * and the actions, the default) and "centered" (no header; the subclass places
  * `this.heading` itself and the content sits in the middle of the screen,
  * for welcome-style views).
  */

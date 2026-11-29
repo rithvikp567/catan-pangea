@@ -3,8 +3,8 @@
  * a crown and everyone else gets a turd (ui/badges.js) — once anyone has
  * won that season.
  *
- * Under the standings, the same width, a calendar — one month at a time,
- * swiped sideways (or ‹ ›, under it) to other months: each day shows who
+ * A calendar beside the standings, or below them on narrow screens. Swipe
+ * sideways or use the arrows to see other months. Each day shows who
  * won that day; tap the day for everyone's points at that win (a pop-up
  * that fades in and out; × or a tap outside it closes it). The music is
  * put away while this screen is up (App).
@@ -13,7 +13,7 @@ import { h } from "../dom.js";
 import { crown, turd } from "../badges.js";
 import { Screen } from "./Screen.js";
 import { seasonOf } from "../../game/rules.js";
-import { selectField, icon, inkOn, ICONS } from "./widgets.js";
+import { selectField, icon, ICONS } from "./widgets.js";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];   /* Sunday first */
 const SWIPE_PX = 50;
@@ -41,11 +41,13 @@ export class WinsScreen extends Screen {
     this.calKey = null;
 
     this.select = h("select", { class:"season-select", "aria-label":"Season", onChange:e => this.#pickSeason(Number(e.target.value)) });
-    this.list = h("ol", { class:"wins-list" });
+    this.actions.append(selectField(this.select));
+    this.list = h("ol", { class:"wins-list", tabindex:"0", "aria-label":"Season standings" });
     const standings = h("section", { class:"card wins-card" },
-      h("div", { class:"card-title-row" }, h("h2", { class:"card-title" }, "Standings"), selectField(this.select)), this.list);
+      h("h2", { class:"card-title" }, "Standings"),
+      h("div", { class:"wins-columns", "aria-hidden":"true" }, h("span", {}, "Player"), h("span", {}, "Wins")), this.list);
 
-    /* the calendar: weekday names, the month's days, then ‹ month › */
+    /* The month and both navigation buttons stay together above the dates. */
     this.calView = h("div", { class:"cal-view" });
     this.calLabel = h("span", { class:"cal-label", "aria-live":"polite" });
     this.prevBtn = h("button", { type:"button", class:"icon-btn cal-nav", "aria-label":"Previous month", onClick:() => this.#go(-1) });
@@ -53,10 +55,10 @@ export class WinsScreen extends Screen {
     this.nextBtn = h("button", { type:"button", class:"icon-btn cal-nav", "aria-label":"Next month", onClick:() => this.#go(1) });
     this.nextBtn.innerHTML = ICONS.chevronRight;
     const calendar = h("section", { class:"card cal-card" },
-      h("div", { class:"card-title-row" }, h("h2", { class:"card-title" }, "Calendar")),
-      h("div", { class:"cal-weekdays", "aria-hidden":"true" }, WEEKDAYS.map(d => h("span", {}, d.slice(0, 1)))),
-      this.calView,
-      h("div", { class:"cal-foot" }, this.prevBtn, this.calLabel, this.nextBtn));
+      h("div", { class:"card-title-row cal-head" }, h("h2", { class:"card-title" }, "Calendar"),
+        h("div", { class:"cal-month" }, this.prevBtn, this.calLabel, this.nextBtn)),
+      h("div", { class:"cal-weekdays", "aria-hidden":"true" }, WEEKDAYS.map(d => h("span", {}, d))),
+      this.calView);
     this.wireSwipe(this.calView);
 
     /* the day's pop-up: everyone's points at each win that day */
@@ -70,6 +72,7 @@ export class WinsScreen extends Screen {
     this.pop.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); this.closeDay(); } });
     document.body.append(this.pop);
 
+    this.body.classList.add("wins-layout");
     this.body.append(standings, calendar);
   }
 
@@ -101,8 +104,8 @@ export class WinsScreen extends Screen {
       h("li", { class:"wins-row", "data-me":String(r.profile.id === meId) },
         h("span", { class:"wins-rank" }, String(i + 1)),
         badges ? (r.leader ? crown() : turd()) : null,
-        h("span", { class:"wins-name" }, r.profile.name),
-        h("span", { class:"wins-count" }, String(r.wins), h("small", {}, r.wins === 1 ? " win" : " wins")))));
+        h("span", { class:"wins-name", title:r.profile.name }, r.profile.name),
+        h("span", { class:"wins-count" }, String(r.wins), h("span", { class:"visually-hidden" }, r.wins === 1 ? " win" : " wins")))));
     if(!rows.length) this.list.append(h("li", { class:"empty" }, "No players yet."));
   }
 
@@ -172,13 +175,14 @@ export class WinsScreen extends Screen {
       const names = wins.map(w => w.profile.name);
       const chips = wins.slice(0, wins.length > CHIPS ? CHIPS - 1 : CHIPS).map(w => {
         const c = w.colorHex;
-        return h("span", { class:"cal-win", style:c ? `--c:${c};--c-ink:${inkOn(c)}` : null, "data-colored":String(!!c) }, w.profile.name);
+        return h("span", { class:"cal-win", style:c ? `--c:${c}` : null, "data-colored":String(!!c) }, w.profile.name);
       });
       if(wins.length > CHIPS) chips.push(h("span", { class:"cal-win is-more" }, `+${wins.length - CHIPS + 1}`));
       cells.push(h("button", { ...attrs, type:"button",
         "aria-label":`${fmt.day.format(date)}: ${names.join(", ")} won${wins.length > 1 ? ` (${wins.length} games)` : ""}. Show the points.`,
         onClick:e => this.openDay(date, wins, e.currentTarget) }, num, h("span", { class:"cal-wins" }, chips)));
     }
+    while(cells.length % WEEKDAYS.length) cells.push(h("span", { class:"cal-day is-blank", "aria-hidden":"true" }));
     const grid = h("div", { class:"cal-grid", role:"group", "aria-label":label }, cells);
     this.calView.replaceChildren(grid);
     if(dir && !reducedMotion()){

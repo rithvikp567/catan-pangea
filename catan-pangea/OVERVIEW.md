@@ -106,8 +106,9 @@ All weights live in `PENALTY` in `src/engine/objective.js`. Lower is better:
 | **Coastline** *(Advanced)* | Loose 0.80 · Standard 0.90 · Tight 0.95 of `Smax` |
 | **Optimiser** *(Advanced)* | Quick 6k · Standard 12k · Thorough 20k annealing steps |
 | **Replay a seed** *(Advanced)* | Same seed + same settings = the identical board |
+| **Save map image** *(Advanced)* | Export the board as a PNG |
 | **Accent color** *(Player Settings)* | Graphite (the original black and white), Sea, Harbor, Forest, Wheat, Brick, Plum, Rose or a custom color: buttons, outlines, whatever's picked or playing |
-| **Theme** *(Player Settings)* | Light, Sand, Mist, Dark, Hearth, Midnight or a custom color (never picked: Light or Dark as the device is set; the top bar's light / dark button swaps to the partner theme) |
+| **Theme** *(Player Settings)* | Light, Sand, Mist, Dark, Hearth, Midnight or Custom. The default follows your device. |
 | **Map animations** *(Player Settings)* | Off: a new map just appears on your devices |
 | **Sound effects** *(Player Settings)* | Off: no sound effects on your devices (never the music) |
 
@@ -135,6 +136,11 @@ robber. **Abstain** adds 1 to karma and makes the robber worth one more (up to 3
 and **Rob** takes it off karma and starts it over at 1. Wins are tallied per
 season (calendar year). Admins can correct wins and archive or restore profiles.
 Archived players still appear on the calendar.
+
+Use **Settings → Player Settings → Profile photo** to add, change, or remove
+your photo. It shows in the player picker and next to **Sign out** on the map.
+Tap the avatar to open **Today's Games** while staying signed in.
+Season wins puts a compact standings list beside the calendar on desktop.
 
 **WALKER** gets a letter each time a 7 is rolled with the barbarians. As the
 word fills, its letters shake harder and every phone gets 8-bit snow and

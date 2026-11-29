@@ -42,18 +42,18 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .screen-head{
   position:sticky; top:0; z-index:3;
   display:flex; align-items:center; gap:6px;
-  padding:8px 0; background:var(--bg);
+  padding:8px 0; background:var(--bg); border-bottom:1px solid var(--line);
 }
 .screen-title{ flex:1; min-width:0; display:flex; align-items:center; gap:6px; }
-.screen-head h1{ flex:1; min-width:0; margin:0; font-size:19px; font-weight:650; letter-spacing:-.01em; outline:none; }
+.screen-head h1{ flex:1; min-width:0; margin:0; font-size:20px; font-weight:650; letter-spacing:-.015em; outline:none; }
 .screen-actions{ display:flex; align-items:center; gap:4px; margin-left:auto; }
 .back-btn{ margin-left:-8px; }
 
 .card{
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--card-radius);
-  padding:14px 14px 10px; margin-top:12px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--card-radius);
+  padding:12px; margin-top:12px;
 }
-.card-title{ margin:0 0 4px; font-size:12px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+.card-title{ margin:0 0 4px; font-size:14px; font-weight:650; color:var(--ink); }
 .card-title-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
 .card-title-row .card-title{ margin:0; }
 .empty{ color:var(--ink-3); font-size:14px; margin:8px 0; }
@@ -87,7 +87,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .join-hero{ text-align:center; margin-bottom:26px; }
 .join-brand{
   display:inline-flex; align-items:center; gap:8px;
-  font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-2);
+  font-size:14px; font-weight:650; color:var(--ink-2);
 }
 .join-logo, .join-logo svg{ display:block; width:22px; height:22px; }
 .join-hero h1{ margin:14px 0 8px; font-size:clamp(30px, 8vw, 38px); line-height:1.1; font-weight:700; letter-spacing:-.025em; outline:none; }
@@ -96,35 +96,39 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .game-banner .is-warn{ display:block; margin-top:4px; }
 
 .profile-list{
-  display:flex; flex-direction:column; overflow:hidden;
-  border:1px solid var(--accent-line); border-radius:18px; background:var(--surface);
+  list-style:none; margin:0; padding:0; overflow:hidden;
+  border:1px solid var(--line); border-radius:var(--card-radius); background:var(--surface);
 }
 .profile-list .empty{ margin:0; padding:22px 16px; text-align:center; }
 .profile-row{
-  display:flex; align-items:center; gap:14px; width:100%; min-height:70px; padding:10px 12px 10px 16px;
+  display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px;
   border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
 }
-.profile-row + .profile-row{ border-top:1px solid var(--line); }
+.profile-list li + li{ border-top:1px solid var(--line); }
 .profile-row:hover, .profile-row:active{ background:var(--surface-2); }
+.profile-row[aria-pressed="true"]{ background:var(--accent-soft); }
+.profile-row:focus-visible{ outline-offset:-2px; }
 .avatar{
   width:44px; height:44px; flex:none; border-radius:50%;
   display:grid; place-items:center; font-size:17px; font-weight:700;
   background:var(--surface-2); color:var(--ink);
 }
 .avatar[data-colored="true"]{ background:var(--c); color:#fff; text-shadow:0 1px 2px rgb(0 0 0 / .45); }
-.profile-name{ flex:1; display:flex; flex-direction:column; gap:1px; min-width:0; font-size:17px; font-weight:600; }
-.profile-name small{ font-size:13px; font-weight:500; color:var(--ink-3); }
+.profile-avatar{ position:relative; overflow:hidden; width:var(--avatar-size, 40px); height:var(--avatar-size, 40px); font-size:14px; }
+.profile-avatar img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.profile-name{ flex:1; display:flex; flex-direction:column; gap:1px; min-width:0; font-size:16px; font-weight:600; }
+.profile-name small{ font-size:12px; font-weight:500; color:var(--ink-2); }
 .row-chevron, .row-chevron svg{ display:block; width:20px; height:20px; flex:none; color:var(--ink-3); }
 
 .create-profile{ margin-top:12px; }
-.create-profile .seed-row input{ min-height:54px; padding:0 16px; border-radius:14px; background:var(--surface); }
-.create-profile .seed-row .btn{ min-height:54px; border-radius:14px; }
+.create-profile .seed-row input{ min-height:46px; padding:0 12px; background:var(--surface); }
+.create-profile .seed-row .btn{ min-height:46px; }
 .create-profile .field-hint{ margin-top:8px; text-align:center; }
 
 .color-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
 .swatch{
   display:flex; flex-direction:column; align-items:center; gap:10px;
-  padding:18px 6px 14px; border:1px solid var(--accent-line); border-radius:16px;
+  padding:16px 6px 12px; border:1px solid var(--line); border-radius:var(--card-radius);
   background:var(--surface); color:var(--ink); cursor:pointer; font-size:15px; font-weight:600;
 }
 .swatch-dot{ width:48px; height:48px; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px rgb(0 0 0 / .16); }
@@ -132,13 +136,13 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .swatch:disabled{ opacity:.4; cursor:not-allowed; }
 .swatch small{ display:block; font-size:12px; font-weight:500; color:var(--ink-3); text-align:center; }
 .step-actions{ display:flex; gap:10px; margin-top:18px; }
-.step-actions .btn{ min-height:54px; border-radius:14px; }
+.step-actions .btn{ min-height:46px; }
 .step-actions .primary{ flex:1; }
 
 /* "Get the app" on the welcome screen (InstallHelper) */
 .install-card{
   display:flex; align-items:center; gap:12px; margin-top:16px; padding:10px 6px 10px 12px;
-  border:1px solid var(--accent-line); border-radius:16px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--card-radius); background:var(--surface);
 }
 .install-icon{ width:44px; height:44px; flex:none; border-radius:11px; }
 .install-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:15px; }
@@ -148,9 +152,9 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 
 /* ---------- today's games (RoomsScreen) ---------- */
 .room-list{ display:flex; flex-direction:column; gap:10px; }
-.room-list .empty{ margin:0; padding:22px 16px; text-align:center; border:1px dashed var(--accent-line); border-radius:18px; }
-.room-card{ margin:0; padding:14px 14px 14px 16px; border-radius:18px; display:flex; flex-direction:column; gap:8px; }
-.room-card[data-here="true"]{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.room-list .empty{ margin:0; padding:22px 16px; text-align:center; border:1px dashed var(--line); border-radius:var(--card-radius); }
+.room-card{ margin:0; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.room-card[data-here="true"]{ box-shadow:inset 3px 0 var(--accent); }
 .room-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .room-name{ margin:0; min-width:0; font-size:19px; font-weight:700; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .room-delete{ flex:none; width:36px; height:36px; margin:-6px -6px -6px 0; color:var(--ink-2); }
@@ -164,21 +168,21 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
   display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:999px;
   font-size:12.5px; font-weight:600; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line);
 }
-.room-open{ min-height:48px; border-radius:14px; margin-top:2px; }
-.room-new{ width:100%; min-height:54px; border-radius:14px; margin-top:14px; }
+.room-open{ min-height:44px; margin-top:2px; }
+.room-new{ width:100%; min-height:46px; margin-top:12px; }
 
 /* ---------- New game: the room's name and mods (ModsScreen) ---------- */
 .screen[data-screen="mods"] .screen-inner{ max-width:520px; }
 .mods-form{ display:flex; flex-direction:column; }
 .mods-form .card-title{ margin-bottom:8px; }
 .room-name-input{
-  width:100%; min-height:48px; padding:0 14px; border-radius:12px; font:inherit; font-size:16px;
-  border:1px solid var(--accent-line); background:var(--surface-2); color:var(--ink);
+  width:100%; min-height:44px; padding:0 12px; border-radius:var(--radius); font:inherit; font-size:16px;
+  border:1px solid var(--line); background:var(--bg); color:var(--ink);
 }
 .mods-toggles{ display:flex; flex-direction:column; }
 .mods-toggles > * + *{ border-top:1px solid var(--line); }
 .mods-vp[data-off="true"] .stepper output{ color:var(--ink-3); }
-.mods-form > .btn.primary{ min-height:54px; border-radius:14px; margin-top:16px; }
+.mods-form > .btn.primary{ min-height:46px; margin-top:12px; }
 
 .join-foot{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:28px; }
 .join-foot .screen-links{ margin:0; gap:0 22px; }
@@ -191,20 +195,14 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
    leave (TrackerScreen sets --seats). Very short screens still scroll. */
 .screen[data-screen="tracker"] .screen-inner{ padding:0 12px 12px; }
 .screen[data-screen="tracker"] .screen-head{ padding:4px 0; gap:8px; }
-/* its header in tiles, like the top bar's: the back arrow with "Tracker" at the left, how it's
-   syncing at the right (40 px tall: the header keeps its height — --tracker-chrome counts it) */
+/* The back arrow and title share the toolbar with a small sync indicator. */
 .screen[data-screen="tracker"] .screen-title{
-  flex:0 1 auto; height:40px; gap:2px; padding:0 16px 0 2px;
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:var(--card-radius);
+  flex:0 1 auto; height:40px; gap:4px;
 }
 .screen[data-screen="tracker"] .screen-title h1{ flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.screen[data-screen="tracker"] .back-btn{ width:36px; height:36px; margin:0; border-radius:calc(var(--card-radius) - 3px); }
-.screen[data-screen="tracker"] .sync-pill{
-  height:40px; padding:0 14px; border-radius:var(--card-radius);
-  background:var(--surface); border:1px solid var(--accent-line);
-}
+.screen[data-screen="tracker"] .back-btn{ width:36px; height:36px; margin:0; }
 .screen[data-screen="tracker"] .card{ padding:8px 12px 10px; margin-top:8px; }
-.screen[data-screen="tracker"] .card-title{ margin:0 0 2px; font-size:11px; }
+.screen[data-screen="tracker"] .card-title{ margin:0 0 2px; font-size:13px; }
 .tracker-join{ min-height:28px; padding:2px 0; font-size:13px; }
 .tracker-grid{ display:grid; grid-template-columns:minmax(0,1fr); column-gap:12px; align-items:start; }
 /* wide screens: players on the left, the shared trackers stacked on the right.
@@ -226,7 +224,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-card[data-honor] .vp-name .you{ display:none; }
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-control .counter-value{ min-width:2ch; width:2.2ch; }
   .tracker-pair:has(> .ck-card:not([hidden])) .vp-max{ min-width:0; font-size:11px; }
-  .ck-card .card-title{ letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ck-card .card-title{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* the knights' square: its tiles one over another (a label over its stepper), Battle at the bottom */
   .ck-card{ display:flex; flex-direction:column; }
   .ck-card .ck-tiles{ flex:1; grid-template-columns:minmax(0,1fr) !important; align-content:space-between; gap:4px; }
@@ -292,7 +290,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .counter-btn{
   --btn:26px;
   position:relative; width:var(--btn); height:var(--btn); flex:none; display:grid; place-items:center; padding:0;
-  border:1px solid var(--accent-line); border-radius:8px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--ink);
   cursor:pointer; user-select:none;
 }
 .counter-btn::before{ content:""; position:absolute; inset:-9px; }   /* (from inside the 1 px border: 24 + 18) */
@@ -346,7 +344,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 /* Battle (knight duels): on a phone a fourth, narrow tile beside the counters — the swords under its
    label; on a wider screen a full-width button at the bottom of the knights' square */
 .ck-card[data-battle] .ck-tiles{ grid-template-columns:repeat(3, minmax(0,1fr)) auto; }
-.battle-btn{ height:40px; min-height:40px; padding:0 12px; gap:8px; border-radius:10px; font-size:14px; }
+.battle-btn{ height:40px; min-height:40px; padding:0 12px; gap:8px; font-size:14px; }
 .battle-btn .icon{ display:inline-flex; width:20px; height:20px; }
 .battle-btn .icon svg{ width:100%; height:100%; }
 .battle-btn-text{ display:none; }
@@ -354,7 +352,7 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 
 /* the robber (1–3): Abstain (its pips show the value) and Rob: −N */
 .robber-acts{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
-.robber-act{ min-height:40px; height:40px; padding:0 8px; gap:6px; border-radius:10px; white-space:nowrap; font-size:14px; }
+.robber-act{ min-height:40px; height:40px; padding:0 8px; gap:6px; white-space:nowrap; font-size:14px; }
 .robber-act:disabled{ opacity:.45; cursor:default; transform:none; }
 .rob-btn{ background:linear-gradient(var(--accent), var(--accent)), var(--surface); color:var(--accent-ink); border-color:transparent; }
 .rob-value{ font-variant-numeric:tabular-nums; font-weight:750; }
@@ -398,71 +396,75 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 .select-field{ position:relative; display:inline-flex; align-items:center; }
 .select-input{
   appearance:none; -webkit-appearance:none;
-  min-height:40px; padding:0 36px 0 12px; border:1px solid var(--accent-line); border-radius:10px;
-  background:var(--bg); color:var(--ink); font:inherit; font-size:15px; font-weight:550; line-height:1; cursor:pointer;
+  min-height:36px; padding:0 32px 0 12px; border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--surface); color:var(--ink); font:inherit; font-size:14px; font-weight:550; line-height:1; cursor:pointer;
 }
 .select-chevron{
   position:absolute; right:10px; top:50%; transform:translateY(-50%);
   display:block; width:18px; height:18px; color:var(--ink-2); pointer-events:none;
 }
 .select-chevron svg{ display:block; width:18px; height:18px; }
-.wins-list{ list-style:none; margin:0; padding:0; }
-.wins-row{ display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:10px; min-height:52px; }
+.screen[data-screen="wins"]{ container:wins-screen / size; }
+.screen[data-screen="wins"] .screen-inner{ max-width:1040px; padding:0 12px 8px; }
+.wins-layout{ display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:8px; margin-top:8px; }
+.wins-layout > .card{ min-width:0; margin:0; padding:8px 10px 10px; }
+.wins-columns{
+  display:flex; justify-content:space-between; gap:8px; padding:4px 8px;
+  border-bottom:1px solid var(--line); font-size:12px; font-weight:550; color:var(--ink-2);
+}
+.wins-list{
+  list-style:none; margin:0; padding:0; overflow:auto;
+  /* Leave space for a six-week month when both panels share one column. */
+  max-height:clamp(76px, calc(100cqh - 510px), 228px);
+  overscroll-behavior:contain;
+}
+.wins-list:focus-visible{ outline-offset:-2px; }
+.wins-row{ display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:38px; padding:0 8px; }
 .wins-row + .wins-row{ border-top:1px solid var(--line); }
-.wins-row[data-me="true"] .wins-name{ font-weight:700; }
-.wins-rank{ color:var(--ink-3); font-variant-numeric:tabular-nums; }
-.wins-name{ font-weight:550; }
-.wins-count{ font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
-.wins-count small{ font-size:12px; font-weight:500; color:var(--ink-3); }
+.wins-row[data-me="true"]{ background:var(--accent-soft); }
+.wins-rank{ color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums; }
+.wins-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:550; }
+.wins-count{ position:relative; font-size:16px; font-weight:650; font-variant-numeric:tabular-nums; }
 
 /* ---------- season wins calendar: one month, who won each day (WinsScreen) ---------- */
-.cal-weekdays, .cal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:3px; }
-.cal-weekdays{ margin:6px 0 4px; font-size:11px; font-weight:650; letter-spacing:.04em; text-align:center; color:var(--ink-3); }
-.cal-view{ overflow:hidden; touch-action:pan-y; }       /* sideways: the next / previous month */
-.cal-grid{ will-change:transform; }
-.cal-day{
-  display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0; min-height:54px;
-  padding:4px 3px 3px; border:0; border-radius:9px; color:var(--ink); font:inherit; text-align:left;
-  background:color-mix(in srgb, var(--surface-2) 55%, transparent);
-}
-.cal-day.is-blank{ background:transparent; }
-.cal-day[data-today="true"]{ box-shadow:inset 0 0 0 1.5px var(--ink-3); }
-.cal-date{ padding-left:2px; font-size:11.5px; font-weight:600; line-height:1; color:var(--ink-3); font-variant-numeric:tabular-nums; }
-.cal-day[data-today="true"] .cal-date{ color:var(--ink); }
-button.cal-day{ cursor:pointer; background:var(--surface-2); transition:transform .12s; }
-button.cal-day:hover{ background:color-mix(in srgb, var(--surface-2) 70%, var(--line)); }
-button.cal-day:active{ transform:scale(.94); }
-button.cal-day .cal-date{ color:var(--ink-2); }
-.cal-wins{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-.cal-win{
-  display:block; min-width:0; padding:1px 3px; border-radius:5px;
-  font-size:10.5px; font-weight:700; line-height:1.4; text-align:center;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  background:var(--ink); color:var(--bg);
-}
-.cal-win[data-colored="true"]{ background:var(--c); color:var(--c-ink); box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12); }
-.cal-win.is-more{ background:transparent; color:var(--ink-3); box-shadow:none; }
-.cal-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; }
-.cal-label{ font-size:15px; font-weight:650; font-variant-numeric:tabular-nums; }
-.cal-nav{ border:1px solid var(--accent-line); }
-.cal-nav:disabled{ opacity:.3; cursor:default; }
+.cal-head{ flex-wrap:wrap; gap:4px 8px; }
+.cal-month{ margin-left:auto; display:flex; align-items:center; gap:4px; }
+.cal-label{ font-size:13px; font-weight:650; white-space:nowrap; }
+.cal-nav{ width:32px; height:32px; }
+.cal-nav:disabled{ opacity:.35; cursor:default; }
 .cal-nav:disabled:hover{ background:transparent; }
-/* a wider window: season wins a little bigger, so it fills more of it (2.13.0) */
-@media (min-width:700px){
-  .screen[data-screen="wins"] .screen-inner{ max-width:900px; }
-  .screen[data-screen="wins"] .screen-head h1{ font-size:22px; }
-  .screen[data-screen="wins"] .card{ padding:18px 20px 14px; margin-top:16px; }
-  .screen[data-screen="wins"] .card-title{ font-size:12.5px; }
-  .wins-row{ min-height:64px; gap:14px; font-size:18px; }
-  .wins-count{ font-size:26px; }
-  .wins-count small{ font-size:13px; }
-  .cal-weekdays{ font-size:12.5px; margin:10px 0 6px; }
-  .cal-weekdays, .cal-grid{ gap:5px; }
-  .cal-day{ min-height:70px; padding:6px 5px 5px; border-radius:11px; }
-  .cal-date{ font-size:13px; }
-  .cal-win{ font-size:12px; }
-  .cal-label{ font-size:17px; }
-  .cal-foot{ margin-top:12px; }
+.cal-weekdays, .cal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:1px; }
+.cal-weekdays{ margin:2px 0 4px; font-size:11px; font-weight:550; text-align:center; color:var(--ink-2); }
+.cal-view{ overflow:hidden; touch-action:pan-y; border:1px solid var(--line); border-radius:var(--radius); }
+.cal-grid{ background:var(--line); will-change:transform; }
+.cal-day{
+  display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0; min-height:44px;
+  padding:4px; border:0; border-radius:0; color:var(--ink); font:inherit; text-align:left; background:var(--surface);
+}
+.cal-day.is-blank{ background:var(--bg); }
+.cal-day[data-today="true"]{ box-shadow:inset 0 0 0 1px var(--accent-text); }
+.cal-date{ padding-left:2px; font-size:12px; font-weight:600; line-height:1; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.cal-day[data-today="true"] .cal-date{ color:var(--accent-text); }
+button.cal-day{ cursor:pointer; }
+button.cal-day:hover, button.cal-day:active{ background:var(--surface-2); }
+button.cal-day:focus-visible{ outline-offset:-2px; }
+.cal-wins{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.cal-win{
+  display:block; min-width:0; padding:0 3px; border-radius:3px;
+  font-size:11px; font-weight:600; line-height:1.2;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  background:var(--surface-2); color:var(--ink);
+}
+.cal-win[data-colored="true"]{ background:color-mix(in srgb, var(--c) 22%, var(--surface)); border-inline-start:2px solid var(--c); }
+.cal-win.is-more{ background:transparent; color:var(--ink-2); }
+@container wins-screen (min-width:700px){
+  .wins-layout{ grid-template-columns:clamp(244px, 30%, 312px) minmax(0,1fr); gap:16px; }
+  .wins-layout > .card{ padding:16px; }
+  .wins-list{ max-height:clamp(264px, calc(100cqh - 184px), 408px); }
+  .wins-row{ min-height:44px; }
+  .cal-day{ min-height:clamp(46px, 8.2cqh, 66px); padding:5px 6px; }
+  .cal-label, .cal-win{ font-size:13px; }
+  .cal-nav{ width:36px; height:36px; }
 }
 
 /* a day's pop-up: everyone's points at the win — fades in and out, round the music player like every overlay */
@@ -475,7 +477,7 @@ body[data-desk] .wins-pop{ left:var(--left-w); }
 .wins-pop[data-open]{ opacity:1; }
 .wins-pop-card{
   width:min(400px, 100%); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
-  padding:6px 16px 14px; border:1px solid var(--accent-line); border-radius:20px;
+  padding:6px 16px 14px; border:1px solid var(--line); border-radius:var(--card-radius);
   background:var(--surface); box-shadow:var(--shadow);
   transform:translateY(12px) scale(.96); transition:transform .24s cubic-bezier(.2,.8,.2,1);
 }
@@ -500,7 +502,8 @@ body[data-desk] .wins-pop{ left:var(--left-w); }
    8-bit like the winter frost: art pixels are 2 px, and moves go in whole
    art pixels (steps) where they can. Everything may spill a little out of
    its box (sparkles, stink, flies) — the row has room. */
-.wins-list[data-badges] .wins-row{ grid-template-columns:28px 40px minmax(0,1fr) auto; }
+.wins-list[data-badges] .wins-row{ grid-template-columns:22px 31px minmax(0,1fr) auto; }
+.wins-list .badge{ margin-block:-5px; transform:scale(.76); transform-origin:left center; }
 .badge{ position:relative; display:block; width:40px; height:44px; pointer-events:none; }
 .badge svg{ display:block; overflow:visible; }
 .badge .badge-art{ position:absolute; left:2px; }
@@ -597,7 +600,7 @@ body[data-desk] .wins-pop{ left:var(--left-w); }
 }
 .victory-card{
   width:min(420px, 100%); padding:30px 22px 22px; text-align:center;
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:24px; box-shadow:var(--shadow);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--card-radius); box-shadow:var(--shadow);
 }
 /* the season badges (ui/badges.js): a big crown over Victory, a big turd over Defeat — 1.5× (3 px art pixels) */
 .victory-badge{ display:grid; place-items:center; width:60px; height:66px; margin:0 auto 12px; }
@@ -620,7 +623,7 @@ body[data-desk] .wins-pop{ left:var(--left-w); }
 .battle[hidden]{ display:none; }
 .battle-card{
   position:relative; width:min(400px, 100%); padding:22px 18px 18px; text-align:center;
-  background:var(--surface); border:1px solid var(--accent-line); border-radius:24px; box-shadow:var(--shadow);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--card-radius); box-shadow:var(--shadow);
   animation:screen-in .24s cubic-bezier(.2,.8,.2,1);
 }
 .battle-close{ position:absolute; top:10px; right:10px; z-index:3; }   /* (over the charge too) */
@@ -632,9 +635,9 @@ body[data-desk] .wins-pop{ left:var(--left-w); }
 .battle-foes{ display:grid; gap:8px; }
 .battle-foe, .battle-foe-row{
   display:grid; grid-template-columns:36px minmax(0, 1fr) auto; align-items:center; gap:10px;
-  padding:10px 12px; border-radius:14px; text-align:left;
+  padding:8px 12px; border-radius:var(--radius); text-align:left;
 }
-.battle-foe{ border:1px solid var(--accent-line); background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
+.battle-foe{ border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
 .battle-foe:hover{ background:var(--surface-2); }
 .battle-foe:active{ transform:scale(.98); }
 .battle-foe-row{ margin-bottom:6px; background:var(--surface-2); }

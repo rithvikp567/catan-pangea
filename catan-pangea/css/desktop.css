@@ -14,7 +14,7 @@ body[data-desk]:not([data-left="none"]) .app{ margin-left:calc(var(--left-w) - v
 body[data-desk] .screen{ left:var(--left-w, 0px); }
 body[data-desk] .victory, body[data-desk] .battle{ left:var(--left-w, 0px); }
 body[data-desk] dialog.picker{ left:var(--left-w, 0px); }
-body[data-desk] .toast{ left:calc(var(--left-w) + (100% - var(--left-w) - var(--panel-w)) / 2); bottom:calc(24px + var(--music-h)); }
+body[data-desk] .toast{ left:calc(var(--left-w) + (100% - var(--left-w) - var(--settings-track)) / 2); bottom:calc(24px + var(--music-h)); }
 body[data-desk] dialog.about{
   width:min(720px, calc(100% - var(--left-w) - 48px));
   margin-left:calc(var(--left-w) + max(24px, (100% - var(--left-w) - 720px) / 2)); margin-right:auto;
@@ -28,13 +28,10 @@ body[data-desk] .screen[data-screen="tracker"]{
   container-type:size;           /* the seat rows share the column's height, not the window's */
 }
 
-/* every screen (the tracker in its pane, the season wins, admin) sits in the
-   middle of its space when it's shorter, and scrolls from the top when it isn't */
+/* Full-screen pages center their content. The docked tracker lines up with the map toolbar. */
 body[data-desk] .screen .screen-inner{ min-height:100%; display:flex; flex-direction:column; justify-content:center; }
-/* with the music under it (3.0.0), the tracker is as tall as it needs (DesktopLayout.fitTracker), from the
-   top: its header's tiles in line with the top bar's (50 px tall, a gap from the top — the header's are 40) */
-body[data-desk][data-left="both"] .screen[data-screen="tracker"] .screen-inner{ justify-content:flex-start; }
-body[data-desk][data-left="both"] .screen[data-screen="tracker"] .screen-head{ padding-top:calc(var(--card-gap) + 5px); }
+body[data-desk] .screen[data-screen="tracker"] .screen-inner{ justify-content:flex-start; }
+body[data-desk] .screen[data-screen="tracker"] .screen-head{ flex:0 0 var(--desktop-toolbar-height); padding-block:0; }
 
 /* ---------- the music: a card at the bottom of the column (all of it without the tracker) ---------- */
 body[data-desk] .music{
@@ -80,7 +77,7 @@ body[data-desk] .music-pop{ max-height:calc(100% - 32px - var(--music-h)); }
 
 /* ---------- drag handles ---------- */
 .splitter{ display:none; position:fixed; z-index:77; touch-action:none; outline:none; }
-body[data-desk] .splitter[data-split="panel"]{
+body[data-desk]:not([data-settings-closed]) .splitter[data-split="panel"]{
   display:block; z-index:31;   /* the settings column is a grid item with z-index 30 */
   top:0; bottom:var(--music-h); right:calc(var(--panel-w) + var(--card-gap) / 2 - 4px); width:8px; cursor:col-resize;   /* (in the gap between the map's tiles and the settings', top to bottom) */
 }

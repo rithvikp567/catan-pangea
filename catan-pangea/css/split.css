@@ -39,7 +39,7 @@ body[data-view="split"] .screen[data-screen="tracker"] .counter-btn svg{ width:m
 /* Battle and the robber actions keep their labels and fit beside the scaled counters. */
 body[data-view="split"] .screen[data-screen="tracker"] :is(.battle-btn, .robber-act){
   padding-inline:min(8px, calc(10px / var(--grow, 1))); gap:min(6px, calc(6px / var(--grow, 1)));
-  font-size:min(14px, calc(14px / var(--grow, 1))); border-radius:min(10px, calc(10px / var(--grow, 1)));
+  font-size:min(14px, calc(14px / var(--grow, 1))); border-radius:min(var(--radius), calc(var(--radius) / var(--grow, 1)));
 }
 body[data-view="split"] .screen[data-screen="tracker"][data-fit="roomy"] :is(.battle-btn, .robber-act){
   height:min(40px, calc(42px / var(--grow, 1))); min-height:0;

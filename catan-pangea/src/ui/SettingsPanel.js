@@ -1,7 +1,6 @@
 /**
- * The settings form. Primary choices up front; coastline, optimiser and
- * seed replay tucked under "Advanced". Emits patches — it never owns
- * state, so App stays the single source of truth.
+ * The settings form puts primary choices up front. Coastline, optimiser,
+ * seed replay, and map export sit under Advanced. App owns the settings.
  */
 import { h } from "./dom.js";
 import { SegmentedControl, Stepper, field } from "./controls.js";
@@ -45,8 +44,9 @@ export class SettingsPanel {
    * @param {import("../app/Settings.js").Settings} p.settings
    * @param {(patch:object) => void} p.onChange
    * @param {(seed:string) => void} p.onReplaySeed
+   * @param {() => void} p.onSaveImage
    */
-  constructor(root, { settings, onChange, onReplaySeed }){
+  constructor(root, { settings, onChange, onReplaySeed, onSaveImage }){
     this.players = new SegmentedControl({
       label:"Players", value:settings.players,
       options:PLAYER_COUNTS.map(n => ({ value:n, label:String(n) })),
@@ -92,7 +92,8 @@ export class SettingsPanel {
             h("p", { class:"field-hint" }, "Thorough balances a little better but takes longer on a phone.")),
           field("Replay a seed",
             h("div", { class:"seed-row" }, seedInput, h("button", { type:"button", class:"btn", onClick:replay }, "Replay")),
-            h("p", { class:"field-hint" }, "Same seed + same settings = the identical board."))));
+            h("p", { class:"field-hint" }, "Same seed + same settings = the identical board.")),
+          h("button", { class:"btn", type:"button", onClick:onSaveImage }, "Save map image")));
     animateDetails(advanced);
     root.replaceChildren(
       h("div", { class:"group" },

@@ -7,7 +7,8 @@
  * break a limit.
  *
  * Data layout (under `root`, default "v1"):
- *   profiles/{profileId}  { name, createdAt, deviceId, archived?, look? }  — look: the Player Settings (game/looks.js) + at,
+ *   profiles/{profileId}  { name, createdAt, deviceId, archived?, photo?, look? }  — photo: a small JPEG data URL,
+ *                           look: the Player Settings (game/looks.js) + at,
  *                           (theme, accent, custom colors, animations, sounds), on every device they sign in on
  *   rooms/{roomId}        { info:{ name, createdAt, createdBy?, activeAt, mods }, session:{ meta, board, settings,
  *                           seats/{s0…}, counters, battles? } }  — the day's games (RoomService); a room nobody
@@ -33,6 +34,7 @@ import { Mods } from "./mods.js";
 import { parsePlaylist } from "../music/playlist.js";
 import { COMMANDS as PLAYBACK } from "../music/playback.js";
 import { cleanLook } from "./looks.js";
+import { isProfilePhoto } from "./profilePhoto.js";
 import { newSession, validateName, ROOM_NAME_MAX, ROOM_TTL_MS } from "./rules.js";
 
 export { GameError };
@@ -115,6 +117,17 @@ export class GameService {
       for(const [eid, e] of Object.entries(entries)) if(e.profileId === profileId) patch[`wins/${season}/${eid}`] = null;
     }
     await this.store.update(this.root, patch);
+  }
+
+  /** Replace just the active profile's photo. Pass null to remove it. */
+  async setProfilePhoto(profileId, photo){
+    if(photo !== null && !isProfilePhoto(photo)) throw new GameError("bad-photo", "That photo couldn't be saved. Choose another image.");
+    const res = await this.store.transact(this.#p("profiles", profileId), profile => {
+      if(!profile?.name || profile.archived || (profile.photo ?? null) === photo) return undefined;
+      return { ...profile, photo };
+    });
+    if(!res.value?.name || res.value.archived) throw new GameError("no-profile", "That profile is unavailable.");
+    return res.committed;
   }
 
   /**
