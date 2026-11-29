@@ -51,7 +51,7 @@ no browser bars, and it opens with no signal.
 | **Cities** | A shared counter, 0 … 4 × players (city pieces in the box). |
 | **Karma** | A shared ± number (homebrew; the app only tracks it). With the robber, the **Karma & Robber** mod. |
 | **Robber points** | A shared value, 1 … 3, starting at 1: **Abstain** adds 1 to karma and makes it one more (up to 3, where it stays); **Rob** subtracts it from karma and starts it over at 1. |
-| **Honor coin** | Each player has a coin: heads = honorable (start), tails = dishonorable. Only its owner can flip it; everyone sees it. |
+| **Honor coin** | With **Karma & Robber** on, each player has a coin: heads = honorable (start), tails = dishonorable. Only its owner can flip it; everyone sees it. |
 | **Walker** | The **Walker** mod. The word **WALKER**, shared: one letter per 7 rolled with the barbarians (counted by hand with + / −). **+** on the full word starts it over at 0. As it fills, every phone snows (8-bit pixel snow, frost creeping in from the edges); back to 0, the winter fades away. |
 | **Knight duels** | The **Battle** mod (Cities & Knights boards). Each player holds cards 1–6; a duel is card + knight level (basic 1, strong 2, mighty 3), higher wins, a tie is a standoff. A played card is spent until all six are, then they all come back. The one challenged can **Retreat** instead (the knight moves away and stays active). |
 
@@ -409,14 +409,14 @@ on the tracker): everything works, but nothing is shared between phones.
   `activeAt`): whichever device notices deletes them
   (`GameService.pruneRooms`, at start and every 10 min), and anyone still
   in one gets *That game has closed.* and Today's games.
-- **New game** (`#/mods`, `ModsScreen`): the room's name (*Sam's game*,
-  *Sam's game 2* … suggested; unique among today's rooms, up to 24
+- **New Game** (`#/mods`, `ModsScreen`): the room's name (*Sam's Game*,
+  *Sam's Game 2* … suggested; unique among today's rooms, up to 24
   letters), then the mods as switches — **Karma & Robber**, **Walker**,
   **Battle** (all on at first) — and **Custom points to win** (off: the
-  board's own, 13 or 10, shown greyed; on: a stepper, 5–20). **Create
-  game** makes the room on the map on screen (or the one still being
-  made) and goes on to pick a color. A room's mods are fixed once it's
-  made.
+  board's own, 13 or 10, shown greyed; on: a stepper, 5–20), in the same
+  Mods card. **Create Game** makes the room on the map on screen (or the
+  one still being made) and goes on to pick a color. The room keeps those
+  mods for every game played in it.
 - **Pick your color** (`#/seat`, `SeatScreen`): the room's name, board and
   seats taken, then the colors (taken ones disabled, with who has them) →
   **Join game** — *You're Blue in Sam's game* and the map (or the tracker,
@@ -436,17 +436,16 @@ on the tracker): everything works, but nothing is shared between phones.
 - **A room's game = its map's seed.** Making a room publishes its map as
   that room's game; every phone in it shows that exact board. **New map**
   starts a new game for everyone in the room (after a confirm if anything
-  is in progress): points, coins, counters and battles reset, **everyone
-  seated keeps their seat and color** (if the new map has fewer seats, the
+  is in progress): points, coins, counters and battles reset, **active
+  profiles keep their seats and colors** (if the new map has fewer seats, the
   players who don't fit pick again), **season wins are kept**. Outside a
   room the map is this device's own (nothing is published).
 - **Tracker screen** (`#/tracker`, *Tracker* button in the dock): its header
   is two tiles, like the top bar's (2.13.0) — the back arrow with the title
   at the left, the sync status at the right; 40 px tall, so the header
   keeps the 48 px that `--tracker-chrome` counts (music and season wins live
-  only in the top bar; who's signed in too — the meta line under the header
-  is the room's name, the seed and the players, plus *Join as …* for
-  someone not seated). It rises from
+  only in the top bar; who's signed in too). Below the header, only
+  someone not seated sees a *Join as …* link. It rises from
   the bottom with its cards following one by one (on desktop it docks in
   from the left), and slides away going back to the map.
   - **Fits one phone screen without scrolling.** The seat rows share the
@@ -458,7 +457,7 @@ on the tracker): everything works, but nothing is shared between phones.
     Safari), `TrackerScreen` sets `data-fit="tight"`: the card titles step
     aside (still read by screen readers — the tiles name themselves), the
     two shared cards merge into one and the
-    seed / "Playing as" line moves below the cards (the counters' buttons
+    spectator's join link moves below the cards (the counters' buttons
     keep their size — 36 px there before 2.13.0)
     (`--tracker-chrome-tight`, 290 px — re-measured in 2.12.0: it said
     252, so the tight layout always scrolled ~38 px). Measured in headless
@@ -477,11 +476,13 @@ on the tracker): everything works, but nothing is shared between phones.
     stacked. The measured height of everything but the seat rows
     (`--tracker-chrome`) is taken from the screen itself, so a tracker
     with fewer tiles has taller rows.
-  - Victory points & honor — one row per seat (seat count = the map's
-    player count): that player's honor coin in their color (only the owner
-    can flip it; "Honorable" / "Dishonorable" under the name), then VP
-    from 0 to the room's points to win (13 on Cities & Knights, 10 in the
-    base game, or the room's own). **Anyone can edit any player's VP.**
+  - Victory points — one row per seat (seat count = the map's player count)
+    with a player-color dot, name, and VP. With **Karma & Robber** on the card
+    is **Victory points & honor**: the dot becomes the player's honor coin
+    (only the owner can flip it) and "Honorable" / "Dishonorable" appears
+    under the name. VP runs from 0 to the room's points to win (13 on Cities &
+    Knights, 10 in the base game, or the room's own). **Anyone can edit any
+    player's VP.**
   - Cities and Knights — three compact tiles in one row: Main island
     knights, Off island knights (each 0…12 × players) and Cities
     (0…4 × players), and **Battle** (crossed swords; below).
@@ -602,7 +603,9 @@ on the tracker): everything works, but nothing is shared between phones.
   animation is CSS in `screens.css` ("season badges"), stepped in whole
   art pixels where it can, and stops under *reduce motion*. The list
   isn't redrawn while the standings are unchanged, so the animations
-  aren't restarted by every tap in the tracker.
+  aren't restarted by every tap in the tracker. Standings and leader badges
+  use active profiles. The calendar still includes archived players as
+  winners and in the recorded scores.
   - **Calendar** under the standings, the same width: one month at a time
     (Sunday first), each day showing who won that day (a chip in their
     color then; two at most, then "+N"), today outlined. **Swipe** it
@@ -627,8 +630,11 @@ on the tracker): everything works, but nothing is shared between phones.
     waiting (`unhold`); Play here on a phone moves the sound there and
     plays it.
 - **Admin** (`#/admin`, password `password` — not security, a shared
-  management account): remove profiles (frees their seat, deletes their
-  wins, lets their device create a new profile) and add/remove wins.
+  management account): archive or restore profiles and add/remove wins.
+  Archiving hides the profile from sign-in and standings, and signs it out
+  on devices using it. An ongoing game keeps its current scoreboard. The
+  next board carries active players forward. Restore brings the profile and
+  its win total back to the active lists.
 - Sync status pill: **Live** / **Offline** (changes queue and sync later) /
   **This device only** (no Firebase config).
 
@@ -880,6 +886,8 @@ on the tracker): everything works, but nothing is shared between phones.
   `TrackerScreen.js`). Dragging the bar between the halves regrows it;
   with no room to grow (tight) it stays a 640 px column in the middle of
   its half.
+- In the split tracker, Battle, Abstain and Rob use compact buttons capped
+  at 42 px tall while the rest of the tracker scales.
 - **The bar between them** drags (mouse or touch; arrow keys when focused,
   Shift for bigger steps; double-click resets to half and half) and always
   shows a grip, since phones can't hover. The music half never gets smaller
@@ -1154,7 +1162,8 @@ ui/  ──intent──▶  app/  ──▶  engine/        (map)
 
 ```
 v1/
-  profiles/{profileId}:  { name, createdAt (ms), deviceId, look? }
+  profiles/{profileId}:  { name, createdAt (ms), deviceId, archived?, look? }
+              (archived: true when archived; restore clears it. Wins and score snapshots keep the same profile id.)
               (look: the person's Player Settings, game/looks.js — { theme?, accent?, at (ms) } since 2.12.0;
                2.13.0 adds customTheme?, customAccent? ("#rrggbbaa"), recent? (up to 5 of them, newest
                first — an array, which Firebase may hand back as an object keyed 0, 1, 2…),
@@ -1209,8 +1218,8 @@ v1/
 
 ### Identity
 - `deviceId`: random, in localStorage (`pangaea:deviceId`). A device may
-  create **one** profile (checked against `profiles/*/deviceId`); if an
-  admin removes it, the device may create another.
+  create **one** profile (checked against `profiles/*/deviceId`, including
+  archived profiles).
 - Current profile: `pangaea:profileId`. Clicking another profile on the join
   screen switches to it (no passwords — trusted group).
 - Current room: `pangaea:roomId` (3.0.0) — the room this device is in
@@ -1794,6 +1803,13 @@ shared crown in Season wins for a Dawn win. With the recommended clock,
 ## 11. Changelog
 
 Keep newest first. Every feature PR adds an entry and updates the sections above.
+
+- **3.1.4 — Room and tracker fixes.** The New Game form capitalizes
+  Game and groups custom points with the other mods. Honor follows Karma &
+  Robber, and the tracker drops the room, seed and player-count summary.
+  The music & tracker view keeps Battle, Abstain and Rob compact. Admin
+  can archive and restore players, keeping their calendar history while
+  hiding them from the active roster and standings.
 
 - **3.1.3 — No music popping up before Today's games.** Opening the app
   on a slow phone, the intro could lift onto the map before Today's games

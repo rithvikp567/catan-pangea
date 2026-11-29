@@ -1,6 +1,6 @@
 /**
  * Today's games: every open room — its name, board and seats, who's in it
- * and its mods — to open (or join, or watch), or delete; and New game,
+ * and its mods — to open (or join, or watch), or delete; and New Game,
  * which opens the Mods screen to make one. Where everyone lands after
  * signing in (JoinScreen) and what the top bar's Pangaea leads back to.
  * Rooms nobody has touched for hours close by themselves
@@ -19,7 +19,7 @@ export class RoomsScreen extends Screen {
     const brand = h("div", { class:"join-brand" }, icon(ICONS.brand, "join-logo"), "Pangaea");
     this.body.append(h("header", { class:"join-hero" }, brand, this.heading));
     this.list = h("div", { class:"room-list", role:"list" });
-    this.newBtn = h("button", { type:"button", class:"btn primary room-new", onClick:() => this.router.go("mods") }, "New game");
+    this.newBtn = h("button", { type:"button", class:"btn primary room-new", onClick:() => this.router.go("mods") }, "New Game");
     const link = (label, route) => h("button", { type:"button", class:"link-btn", onClick:() => this.router.go(route) }, label);
     this.pillSlot = h("div", { class:"join-status" });
     this.body.append(h("div", { class:"step" }, this.list, this.newBtn),

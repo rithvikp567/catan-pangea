@@ -128,12 +128,13 @@ Tap **Tracker** during the game. Everyone joins with a profile (one per
 device, username only) and picks a color nobody else has; the session is
 the map on screen, so a **New map** starts a fresh game for everyone
 (everyone keeps their seat and color). It tracks, live on every phone:
-victory points (0–13 — hitting 13 shows Victory / Defeat), each player's
-honor coin (flip your own), Cities and Knights (main island and off
-island knights, 0–12 × players each, plus cities, 0–4 × players), karma, and the
-robber (1 → 2 → 3: **Abstain** adds 1 to karma and makes it worth one more,
-**Rob** takes it off karma and starts it over at 1). Wins are tallied per season
-(calendar year); an admin profile can fix wins and remove profiles.
+victory points and Cities and Knights (main island and off island knights,
+0–12 × players each, plus cities, 0–4 × players). With **Karma & Robber** on,
+the tracker also shows each player's honor coin (flip your own), karma and the
+robber. **Abstain** adds 1 to karma and makes the robber worth one more (up to 3),
+and **Rob** takes it off karma and starts it over at 1. Wins are tallied per
+season (calendar year). Admins can correct wins and archive or restore profiles.
+Archived players still appear on the calendar.
 
 **WALKER** gets a letter each time a 7 is rolled with the barbarians. As the
 word fills, its letters shake harder and every phone gets 8-bit snow and

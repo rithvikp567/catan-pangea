@@ -1,12 +1,12 @@
 /**
  * Admin: a shared management account (password "password" — deliberately
- * not security). Remove profiles; correct anyone's season wins.
+ * not security). Archive or restore profiles; correct season wins.
  */
 import { h } from "../dom.js";
 import { Screen } from "./Screen.js";
 import { CounterControl } from "../controls.js";
 import { ADMIN_PASSWORD, seasonOf } from "../../game/rules.js";
-import { selectField } from "./widgets.js";
+import { section, selectField } from "./widgets.js";
 
 export class AdminScreen extends Screen {
   constructor(deps){ super("admin", "Admin", deps); }
@@ -23,10 +23,13 @@ export class AdminScreen extends Screen {
       this.error);
 
     this.profileList = h("div", { class:"admin-list" });
+    this.archiveList = h("div", { class:"admin-list" });
+    this.archiveCard = section("Archived profiles", this.archiveList);
     this.select = h("select", { class:"season-select", "aria-label":"Season", onChange:e => { this.season = Number(e.target.value); this.layoutKey = null; this.render(this.game.state); } });
     this.winsList = h("div", { class:"admin-list" });
     this.panel = h("div", { hidden:true },
-      h("section", { class:"card" }, h("h2", { class:"card-title" }, "Profiles"), this.profileList),
+      section("Profiles", this.profileList),
+      this.archiveCard,
       h("section", { class:"card" }, h("div", { class:"card-title-row" }, h("h2", { class:"card-title" }, "Wins"), selectField(this.select)), this.winsList),
       h("button", { type:"button", class:"link-btn", onClick:() => { this.unlocked = false; this.render(this.game.state); } }, "Lock admin"));
     this.body.append(this.gate, this.panel);
@@ -46,11 +49,11 @@ export class AdminScreen extends Screen {
     this.panel.hidden = !this.unlocked;
     if(!this.unlocked || !state) return;
 
-    this.profileList.replaceChildren(...state.profiles.map(p =>
-      h("div", { class:"admin-row" },
-        h("span", { class:"admin-name" }, p.name, h("small", {}, `since ${new Date(p.createdAt).toLocaleDateString()}`)),
-        h("button", { type:"button", class:"btn danger", onClick:() => this.#remove(p) }, "Remove"))));
-    if(!state.profiles.length) this.profileList.append(h("p", { class:"empty" }, "No profiles."));
+    const active = state.activeProfiles, archived = state.profiles.filter(p => p.archived);
+    this.profileList.replaceChildren(...active.map(p => this.#profileRow(p)));
+    if(!active.length) this.profileList.append(h("p", { class:"empty" }, "No active profiles."));
+    this.archiveList.replaceChildren(...archived.map(p => this.#profileRow(p)));
+    this.archiveCard.hidden = !archived.length;
 
     const seasons = state.seasons();
     if(!seasons.includes(this.season)) this.season = seasons[0];
@@ -71,9 +74,12 @@ export class AdminScreen extends Screen {
     for(const r of rows) this.winControls.get(r.profile.id)?.set(r.wins);
   }
 
-  async #remove(profile){
-    if(!this.deps.confirm(`Remove ${profile.name}? Their wins are deleted too, and their device can make a new profile.`)) return;
-    await this.game.removeProfile(profile.id);
-    this.deps.toast.show(`${profile.name} removed.`);
+  #profileRow(profile){
+    const archive = !profile.archived, action = archive ? "Archive" : "Restore";
+    return h("div", { class:"admin-row" },
+      h("span", { class:"admin-name" }, profile.name, h("small", {}, `since ${new Date(profile.createdAt).toLocaleDateString()}`)),
+      h("button", { type:"button", class:"btn", "aria-label":`${action} ${profile.name}`, onClick:async () => {
+        if(await this.game.setProfileArchived(profile.id, archive)) this.deps.toast.show(`${profile.name} ${archive ? "archived" : "restored"}.`);
+      } }, action));
   }
 }

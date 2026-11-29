@@ -7,7 +7,7 @@
  * break a limit.
  *
  * Data layout (under `root`, default "v1"):
- *   profiles/{profileId}  { name, createdAt, deviceId, look? }  — look: the Player Settings (game/looks.js) + at,
+ *   profiles/{profileId}  { name, createdAt, deviceId, archived?, look? }  — look: the Player Settings (game/looks.js) + at,
  *                           (theme, accent, custom colors, animations, sounds), on every device they sign in on
  *   rooms/{roomId}        { info:{ name, createdAt, createdBy?, activeAt, mods }, session:{ meta, board, settings,
  *                           seats/{s0…}, counters, battles? } }  — the day's games (RoomService); a room nobody
@@ -79,7 +79,7 @@ export class GameService {
 
   /* ---------------- profiles ---------------- */
 
-  /** This device may create one profile (until an admin removes it). */
+  /** This device may create one profile. An archived profile still belongs to its device. */
   canCreateProfile(state){ return !state.profiles.some(p => p.deviceId === this.deviceId); }
 
   async createProfile(rawName){
@@ -90,6 +90,17 @@ export class GameService {
     const id = randomId("p_", this.random);
     await this.store.set(this.#p("profiles", id), { name, createdAt:this.now(), deviceId:this.deviceId });
     return id;
+  }
+
+  /** Admin: archive or restore a profile without changing its win history. */
+  async setProfileArchived(profileId, archived){
+    const res = await this.store.transact(this.#p("profiles", profileId), profile => {
+      if(!profile || !!profile.archived === archived) return undefined;
+      if(archived) return { ...profile, archived:true };
+      const { archived:_archived, ...active } = profile;
+      return active;
+    });
+    if(!res.value) throw new GameError("no-profile", "That profile was removed.");
   }
 
   /** Admin: delete a profile, free its seat in every room and drop its wins. */
@@ -113,7 +124,7 @@ export class GameService {
    * transaction on the profile: it merges with what's there (a theme from
    * the phone and an accent from the laptop at the same moment both stick;
    * for the same field the last write wins), leaves the name and deviceId
-   * alone, and never brings back a profile that was removed.
+   * alone. Only active profiles can save settings.
    * @param {string} profileId
    * @param {object} patch  any of the fields of a look (game/looks.js)
    * @returns {Promise<boolean>} whether it changed anything
@@ -123,13 +134,13 @@ export class GameService {
     if(!Object.keys(clean).length) throw new GameError("bad-look", "That setting isn't available.");
     let outcome = null;
     const res = await this.store.transact(this.#p("profiles", profileId), p => {
-      if(!p?.name){ outcome = "no-profile"; return undefined; }
+      if(!p?.name || p.archived){ outcome = "no-profile"; return undefined; }
       const was = cleanLook(p.look);
       if(Object.entries(clean).every(([k, v]) => JSON.stringify(was[k]) === JSON.stringify(v))){ outcome = "same"; return undefined; }
       outcome = "ok";
       return { ...p, look:{ ...p.look, ...clean, at:this.now() } };
     });
-    if(!res.committed && outcome === "no-profile") throw new GameError("no-profile", "That profile was removed.");
+    if(!res.committed && outcome === "no-profile") throw new GameError("no-profile", "That profile is unavailable.");
     return res.committed;
   }
 

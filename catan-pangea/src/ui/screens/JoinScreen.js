@@ -54,15 +54,16 @@ export class JoinScreen extends Screen {
     this.installText.textContent = mode === "ios" ? IOS_STEPS : "Full screen, no browser bars — opens like an app.";
     this.installAction.hidden = mode !== "prompt";
 
-    this.profileList.replaceChildren(...state.profiles.map(p => h("button", {
+    const profiles = state.activeProfiles, canCreate = game.canCreateProfile;
+    this.profileList.replaceChildren(...profiles.map(p => h("button", {
       type:"button", role:"listitem", class:"profile-row",
       "aria-pressed":String(me?.id === p.id), onClick:() => this.#pick(p.id),
     },
       h("span", { class:"avatar", "data-colored":"false" }, p.name.slice(0, 1).toUpperCase()),
       h("span", { class:"profile-name" }, p.name, p.deviceId === game.identity.deviceId ? h("small", {}, "This device") : null),
       icon(ICONS.chevronRight, "row-chevron"))));
-    if(!state.profiles.length) this.profileList.append(h("p", { class:"empty" }, "No players yet — add the first one below."));
-    this.createForm.hidden = !game.canCreateProfile;
+    if(!profiles.length) this.profileList.append(h("p", { class:"empty" }, canCreate ? "No players yet — add the first one below." : "No active players."));
+    this.createForm.hidden = !canCreate;
   }
 
   /** Signing in: "Welcome, Lord Sam", then today's games. */

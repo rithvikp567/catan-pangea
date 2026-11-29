@@ -8,7 +8,7 @@ import { colorById, seasonOf } from "./rules.js";
 import { RoomState } from "./RoomState.js";
 
 /**
- * @typedef {{ id:string, name:string, createdAt:number, deviceId:string, look?:{ theme?:string, accent?:string, at?:number } }} Profile
+ * @typedef {{ id:string, name:string, createdAt:number, deviceId:string, archived?:boolean, look?:{ theme?:string, accent?:string, at?:number } }} Profile
  */
 
 export class GameState {
@@ -25,6 +25,7 @@ export class GameState {
 
   /** @returns {Profile[]} oldest first */
   get profiles(){ return [...this.profileMap.values()].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)); }
+  get activeProfiles(){ return this.profiles.filter(p => !p.archived); }
   profile(id){ return this.profileMap.get(id) ?? null; }
 
   /** A room by id, if it exists and hasn't been closed (untouched too long) by `now`. */
@@ -50,16 +51,17 @@ export class GameState {
   }
 
   /**
-   * Total wins per profile for a season (ledger entries sum; never below 0),
+   * Total wins per active profile for a season (ledger entries sum; never below 0),
    * most first. `leader`: in first place — the most wins, at least one (a
    * tie shares it).
    */
   winsFor(season){
-    const totals = new Map(this.profiles.map(p => [p.id, 0]));
+    const profiles = this.activeProfiles;
+    const totals = new Map(profiles.map(p => [p.id, 0]));
     for(const e of Object.values(this.wins[season] ?? {})){
       if(totals.has(e.profileId)) totals.set(e.profileId, totals.get(e.profileId) + (e.delta ?? 1));
     }
-    const rows = this.profiles
+    const rows = profiles
       .map(p => ({ profile:p, wins:Math.max(0, totals.get(p.id)) }))
       .sort((a, b) => b.wins - a.wins || a.profile.name.localeCompare(b.profile.name));
     const top = rows[0]?.wins ?? 0;
@@ -71,7 +73,7 @@ export class GameState {
    * games won — with each player's points at that moment, `scores`, most
    * first (recorded since 2.10.0; older wins have none) — and wins an admin
    * added by hand (`source:"admin"`). Removals aren't listed, nor wins of
-   * removed profiles.
+   * deleted profiles. Archived profiles still appear, including in scores.
    * @returns {{ id:string, season:number, at:number, source:string, profile:Profile, colorHex:string|null,
    *   scores:{ profile:Profile, vp:number, colorHex:string|null, winner:boolean }[] }[]}
    */
