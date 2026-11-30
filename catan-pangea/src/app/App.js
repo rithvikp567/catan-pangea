@@ -63,9 +63,8 @@ import { AdminScreen } from "../ui/screens/AdminScreen.js";
 import { readBoardPalette } from "../ui/palette.js";
 import { saveBoardImage } from "../ui/imageExport.js";
 
-/** The screens the music is put away on (MusicBar.setAway), and why: Season wins, signing in, and the
-    lobby — today's games, a new game, picking a color (the music comes back in a game). */
-const MUSIC_AWAY = Object.freeze({ wins:"wins", join:"join", rooms:"lobby", mods:"lobby", seat:"lobby" });
+/** The screens that put music away (MusicBar.setAway). */
+const MUSIC_AWAY = Object.freeze({ wins:"wins", join:"join" });
 
 /** How long to wait for the shared game before showing a local map. */
 const CONNECT_TIMEOUT_MS = 6000;
@@ -232,8 +231,7 @@ export class App {
     return seat ? { name:seat.profile.name, note:`You're ${colorById(seat.color)?.label ?? "seated"}` } : null;
   }
 
-  /** Every route change: the desktop layout, and the music is put away while the season wins, the sign-in
-      screen or the lobby (today's games, a new game, picking a color) are up (the frost too, on season wins). */
+  /** Every route change: update the layout and put music away for Season wins or sign-in. */
   #routed(route){
     this.layout?.routed(route);
     /* the new reason first, then the old one off — so going from one to the other never lets the music

@@ -195,6 +195,17 @@ test("playback: next, previous and a song ending go round the playlist — a son
   assert.equal(paused.now.playing, false, "skipping while paused stays paused");
 });
 
+test("playback: a repeated video advances once for each finished queue entry", () => {
+  const pb = play(load(null, { listId:"PL", setAt:1, songs:["a1", "a1"] }, ctx(0)), {}, ctx(0));
+  const firstEnd = { videoId:"a1", rev:pb.now.rev };
+  assert.equal(ended(pb, firstEnd, ctx(1000, "dev-alex")), undefined, "only the speaker advances on completion");
+  const repeated = ended(pb, firstEnd, ctx(1000));
+  assert.deepEqual([repeated.now.index, repeated.now.pos, repeated.now.playing], [1, 0, true]);
+  assert.equal(ended(repeated, firstEnd, ctx(1050)), undefined, "a poll and callback cannot advance the same entry twice");
+  const wrapped = ended(repeated, { videoId:"a1", rev:repeated.now.rev }, ctx(2000));
+  assert.deepEqual([wrapped.now.index, wrapped.now.pos, wrapped.now.playing], [0, 0, true]);
+});
+
 test("playback: seek clamps to the song; shuffle is one stored order for everyone and keeps the song playing", () => {
   let pb = play(load(null, { listId:"PL", setAt:1, songs:SONGS }, ctx(0)), { index:2 }, ctx(0));
   pb = sync(pb, { rev:pb.now.rev, duration:200.4 }, ctx(1000));

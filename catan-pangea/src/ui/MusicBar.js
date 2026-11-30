@@ -11,8 +11,8 @@
  * sound: the *speaker*, normally the phone cast to the TV. On every other
  * device (a remote) the player shows the song, still, with "On Sam's phone"
  * under it; tap that for "Play here", which moves the sound. The sound
- * stays where it is whatever anyone changes — only Play here moves it
- * (the very first play, with no speaker yet, makes that device the speaker).
+ * stays where it is when using the shared controls. Play here and the
+ * embedded video's own Play button choose this device as the speaker.
  *
  * The speaker follows each shared change it hasn't followed yet (rev) and
  * reports back what its player really does (#tick → sync): buffering or an
@@ -24,13 +24,11 @@
  *     over it — so this is a docked bar, never a hidden audio-only player;
  *   - nothing plays while the bar is closed: closing it on the speaker
  *     pauses the music, and a remote's play opens the speaker's bar;
- *   - nor while it's put away (season wins, the sign-in screen, the lobby,
+ *   - nor while it's put away (season wins, the sign-in screen,
  *     the intro, a page still loading and the welcome): the speaker holds the music, and a remote's play
  *     waits for it to be back instead of calling the player up over them;
- *   - no autoplay: music starts from someone's tap (on phones the very
- *     first play has to be a tap on the YouTube player itself — browsers
- *     only let a video start from a tap inside its own frame), and a
- *     remote's player never plays;
+ *   - some browsers require the first play to come from a tap on the
+ *     YouTube player itself;
  *   - YouTube's own controls and ads are left alone.
  *
  * Portrait: a bar along the bottom. Phone landscape: a column on the
@@ -44,7 +42,7 @@
  * the music half of the music & tracker view.
  *
  * It can also be put away for a while (setAway: the season wins screen, the
- * sign-in screen, the lobby — today's games, a new game, picking a color —
+ * sign-in screen,
  * the intro, a page still loading and the welcome): nothing of it shows, and
  * since a hidden player mustn't play, the device playing the sound pauses
  * it — and plays on when it's back. Or just the mini bar can be hidden for
@@ -172,6 +170,7 @@ export class MusicBar {
     this.ready = false;          /* the player can take commands */
     this.mode = null;            /* "list": reading the playlist's songs; "song": one song, cued or playing */
     this.songId = null;          /* the song in the player */
+    this.songPlayed = false;     /* this loaded video started, so its ended state counts */
     this.seenRev = null;         /* the shared change this player last followed */
     this.started = false;        /* has this player played yet? phones need that first tap on the video */
     this.askedAt = 0;            /* when the speaker last asked its player to play */
@@ -182,7 +181,8 @@ export class MusicBar {
     this.adUntil = 0;            /* an ad is playing (until about then): judge nothing, move nothing */
     this.settleUntil = 0;        /* the player is still loading / seeking: don't judge it yet */
     this.quietUntil = 0;         /* this player was just paused (it stopped being the speaker): not someone's tap */
-    this.claimedAt = 0;          /* this device just took the music: its PLAYING is expected */
+    this.pendingPlay = null;     /* local playback starting while the shared command is in flight */
+    this.autoplayBlocked = false;
     this.closedAt = 0;           /* closed here just now: the speaker's own pause is on its way */
     this.paintKey = "";          /* playing / where, as last painted (they change with time: a speaker can go quiet) */
     this.pausedTicks = 0;
@@ -202,7 +202,7 @@ export class MusicBar {
     this.renderedIds = "";
     this.seeking = false;        /* the time slider is being dragged */
     this.dock = "bar";           /* "bar" (phones), or desktop's left column: "column" (big player + songs) / "compact" */
-    this.away = new Set();       /* why the music is put away for now ("wins", "join", "lobby", "splash", "loading", "welcome"); empty: it shows */
+    this.away = new Set();       /* reasons the music is put away; empty: it shows */
     this.awayListeners = new Set();
     this.miniAway = new Set();   /* why the mini bar is hidden for now ("victory"); the open player is left as it is */
     this.miniBlur = new Set();   /* why the mini bar is blurred and out of reach for now ("battle") */
@@ -253,8 +253,7 @@ export class MusicBar {
    * everyone, and a play from another device meanwhile waits instead of
    * calling this player back — the music plays when it's back if it was
    * playing, or if anyone pressed play meanwhile (and not if someone paused
-   * it). The sign-in screen ("join") and the lobby ("lobby": today's games,
-   * a new game, picking a color) hold it the same way, and the intro
+   * it). The sign-in screen ("join") holds it the same way, and the intro
    * ("splash"), a page still loading ("loading": until it knows where it
    * lands) and the welcome ("welcome") for a moment.
    */
@@ -320,8 +319,8 @@ export class MusicBar {
   #syncHold(){
     const n = this.pb?.now, me = this.game.deviceId;
     if(!n || !this.#queueReady) return;
-    /* the screen it's on says why (Season wins, signing in, the lobby) — before the intro or the welcome over it */
-    const why = !this.isAway ? null : ["wins", "join", "lobby"].find(r => this.away.has(r)) ?? [...this.away][0];
+    /* Prefer the screen's reason to the intro or welcome over it. */
+    const why = !this.isAway ? null : ["wins", "join"].find(r => this.away.has(r)) ?? [...this.away][0];
     let command = null;
     if(why && this.#isSpeaker && !(n.held === me && n.heldFor === why)) command = "hold";
     else if(!why && n.held === me) command = "unhold";
@@ -474,7 +473,10 @@ export class MusicBar {
   }
 
   #onPlayback(pb){
-    if(pb?.now?.videoId !== this.pb?.now?.videoId) this.problem = null;
+    if(pb?.now?.videoId !== this.pb?.now?.videoId){
+      this.problem = null;
+      this.autoplayBlocked = false;
+    }
     this.pb = pb;
     this.#refreshed();
     this.#refresh();
@@ -519,6 +521,7 @@ export class MusicBar {
    */
   #follow(){
     const now = this.pb.now, t = this.#t;
+    if(this.pendingPlay) return;
     if(!this.ready){
       if(!this.playerReady){
         Object.assign(this, { mode:"song", songId:now.videoId, seenRev:null });
@@ -538,6 +541,11 @@ export class MusicBar {
     }
     if(!loaded){ this.#place(now.playing ? "load" : "cue", now.videoId, pos); return; }
     const state = this.#localState(), cued = state === STATE().CUED || state === STATE().UNSTARTED;
+    if(now.playing && state === STATE().ENDED && this.songPlayed){
+      /* Wrapping a one-song playlist or advancing to a repeated video resets its position. */
+      if(now.pos === 0) this.#place("load", now.videoId, pos);
+      return;
+    }
     const ad = t < this.adUntil;          /* (the time is the ad's then, not the song's) */
     const off = !ad && Math.abs((p.getCurrentTime?.() ?? 0) - pos) > DRIFT_S;
     if(now.playing){
@@ -554,6 +562,7 @@ export class MusicBar {
   #place(how, videoId, pos){
     this.mode = "song";
     this.songId = videoId;
+    this.songPlayed = false;
     const args = { videoId, startSeconds:Math.floor(pos) };
     if(how === "load"){ this.player.loadVideoById(args); this.#asked(this.#t); }
     else this.player.cueVideoById(args);
@@ -564,40 +573,42 @@ export class MusicBar {
   #asked(t){
     this.askedAt = t;
     this.playTries = 2;
+    this.pausedTicks = 0;
     this.settleUntil = Math.max(this.settleUntil, t + 3000);
-    if(!this.started){
-      clearTimeout(this.hintTimer);
-      this.hintTimer = setTimeout(() => {
-        if(!this.started && this.#isSpeaker && this.isOpen) this.toast.show("Tap the video to start — phones need the first tap on the player itself.", { ms:4000 });
-      }, 1500);
-    }
   }
 
   /* ---------------- this device's player → shared state ---------------- */
 
   #onPlayerState(state){
     const S = STATE(), t = this.#t;
-    if(state === S.PLAYING){ this.started = true; this.errorsInARow = 0; this.problem = null; this.adUntil = 0; this.adTicks = 0; }   /* (the song itself: any ad is over) */
+    if((state === S.PLAYING || state === S.BUFFERING) && (!this.isOpen || this.isAway)){
+      this.quietUntil = t + 2500;
+      this.player.pauseVideo();
+      return;
+    }
+    if(state === S.PLAYING){ this.started = true; this.autoplayBlocked = false; this.errorsInARow = 0; this.problem = null; this.adUntil = 0; this.adTicks = 0; }   /* (the song itself: any ad is over) */
     if(this.mode === "song" && this.#queueReady){
+      if(state === S.PLAYING) this.songPlayed = true;
       /* the speaker asked to play while the song was still being cued: ask again now */
       if(state === S.CUED && this.#isSpeaker && this.pb.now.playing && this.songId === this.pb.now.videoId && this.playTries-- > 0) this.player.playVideo();
-      /* someone tapped the video on a remote */
-      if(state === S.PLAYING && !this.#isSpeaker && t > this.quietUntil && t - this.claimedAt > 3000){
-        if(this.#elsewhere){
-          this.quietUntil = t + 2500;
-          this.player.pauseVideo();
-          if(!this.pb.now.playing) this.#send("play");          /* their tap starts the music — on the speaker */
-          const where = this.#where();
-          this.toast.show(`The music plays on ${where}. To play it here instead, tap “On ${where}”.`, { ms:4500 });
-        }else{
-          this.claimedAt = t;
-          this.#send("play", { here:true });                     /* no speaker yet: this device is it */
-        }
+      /* A direct tap on the video has already started this device's playback. */
+      if(state === S.PLAYING && !this.pendingPlay && this.songId === this.pb.now.videoId
+          && (!this.#isSpeaker || !this.pb.now.playing)){
+        if(t < this.quietUntil && !this.#isSpeaker) this.player.pauseVideo();
+        else this.#startHere("play", { here:true });
       }
-      if(state === S.ENDED && this.#isSpeaker) this.#send("ended", { videoId:this.songId });
+      if(state === S.ENDED && this.#localState() === S.ENDED) this.#advanceEnded();
     }
     this.#keepAwake();
     this.#paint();
+  }
+
+  #advanceEnded(){
+    const { now } = this.pb;
+    if(!this.songPlayed || !this.#isSpeaker || !this.isOpen || this.isAway || this.pendingPlay || !now.playing
+        || now.videoId !== this.songId || now.rev !== this.seenRev) return;
+    this.lastSync = this.#t;
+    this.#send("ended", { videoId:now.videoId, rev:now.rev });
   }
 
   /**
@@ -615,7 +626,7 @@ export class MusicBar {
     if(!this.#isSpeaker) return;
     const t = this.#t;
     if(t - this.lastBeat >= BEAT_MS){ this.lastBeat = t; this.game.musicBeat(); }
-    if(!this.#queueReady || this.isAway) return;
+    if(!this.#queueReady || this.isAway || this.pendingPlay) return;
     if(!this.isOpen){ if(this.pb.now.playing && t - this.closedAt > 3000) this.open(); return; }   /* a play that came in just as it closed */
     if(!this.ready) return;
     const now = this.pb.now;
@@ -637,16 +648,20 @@ export class MusicBar {
     const duration = Math.round(this.player.getDuration?.() ?? 0);
     const report = patch => { if(t - this.lastSync < SYNC_GAP_MS) return; this.lastSync = t; this.#send("sync", { rev:now.rev, ...patch }); };
     this.pausedTicks = state === S.PAUSED ? this.pausedTicks + 1 : 0;
-    if(state === S.PLAYING){
+    if(state === S.ENDED && this.songPlayed){
+      /* The state can reach the iframe API without its event reaching this page. */
+      if(t - this.lastSync >= SYNC_GAP_MS) this.#advanceEnded();
+    }else if(state === S.PLAYING){
+      this.songPlayed = true;
       if(!now.playing) report({ playing:true, pos:cur, duration });                                /* played from the video itself */
       else if(Math.abs(cur - livePosition(this.pb, t)) > DRIFT_S) report({ pos:cur, duration });  /* buffering or an ad held it back, or a seek on the video */
       else if(duration && duration !== now.duration) report({ duration });
     }else if(state === S.PAUSED){
       if(now.playing && this.pausedTicks >= 3) report({ playing:false, pos:cur });                /* paused on the video itself (a pause that lasts) */
       else if(!now.playing && Math.abs(cur - (now.pos ?? 0)) > DRIFT_S) report({ pos:cur });      /* moved while paused */
-    }else if(now.playing && state !== S.BUFFERING && state !== S.ENDED){       /* asked to play, but cued / unstarted */
-      if(!this.started && t - this.askedAt > FIRST_TAP_MS) report({ playing:false });   /* waiting for that first tap on the video: nothing's playing, say so */
-      else if(t - this.retryAt > 2500){ this.retryAt = t; this.player.playVideo(); }
+    }else if(now.playing && state !== S.BUFFERING){       /* asked to play, but cued / unstarted */
+      if((!this.started || this.autoplayBlocked) && t - this.askedAt > FIRST_TAP_MS) report({ playing:false });
+      else if((!this.autoplayBlocked || this.started) && t - this.retryAt > 2500){ this.retryAt = t; this.player.playVideo(); }
     }
   }
 
@@ -654,10 +669,10 @@ export class MusicBar {
   #onPlayerError(code){
     if(this.mode !== "song" || !this.#isSpeaker) return;    /* reading a playlist only needs its list; a remote only shows the song */
     const { skip, message } = describePlayerError(code);
-    const count = songCount(this.pb), videoId = this.songId;
+    const count = songCount(this.pb), videoId = this.songId, rev = this.pb.now.rev;
     if(skip && count > 1 && ++this.errorsInARow < Math.min(count, 10)){
       if(Date.now() - this.lastNotice > 6000){ this.lastNotice = Date.now(); this.toast.show(message); }
-      setTimeout(() => this.#send("ended", { videoId }), 400);
+      setTimeout(() => this.#send("ended", { videoId, rev }), 400);
       return;
     }
     this.errorsInARow = 0;
@@ -688,23 +703,29 @@ export class MusicBar {
   #playHere(arg = {}){
     if(!this.isOpen) this.open();
     if(!this.#queueReady){ this.wantPlay = true; return; }       /* once the songs are read */
-    const t = this.#t;
-    /* inside the tap: a browser that allows it starts the video right away */
-    if(arg.index == null && this.ready && this.mode === "song" && this.songId === this.pb.now.videoId){ this.claimedAt = t; this.player.playVideo(); }
-    this.#send("play", { ...arg, here:true });
-    this.#asked(t);
+    this.#startHere("play", { ...arg, here:true }, arg.index == null || arg.index === this.pb.now.index);
+  }
+
+  async #startHere(command, arg, start = false){
+    if(this.isAway) return;
+    this.autoplayBlocked = false;
+    const pending = {};
+    this.pendingPlay = pending;
+    this.#asked(this.#t);
+    /* Preserve the user's gesture when the video is already ready. */
+    if(start && this.ready && this.mode === "song" && this.songId === this.pb.now.videoId) this.player.playVideo();
+    const changed = await this.#send(command, arg);
+    if(this.pendingPlay !== pending) return;
+    this.pendingPlay = null;
+    if(!changed) this.seenRev = null;       /* restore the shared state if the local start failed */
+    this.#refresh();
   }
 
   /** Play here: the sound moves to this device (playing or paused, as it was). */
   #takeOver(){
     this.#showPop(false);
     if(!this.isOpen) this.open();
-    const t = this.#t;
-    if(this.pb?.now?.playing){
-      if(this.ready && this.mode === "song" && this.songId === this.pb.now.videoId){ this.claimedAt = t; this.player.playVideo(); }
-      this.#asked(t);
-    }
-    this.#send("takeOver");
+    this.#startHere("takeOver", undefined, this.pb?.now?.playing === true);
   }
 
   /* ---------------- reading a playlist's songs ---------------- */
@@ -795,6 +816,11 @@ export class MusicBar {
         events:{
           onReady:() => { this.ready = true; resolve(this.player); this.#refresh(); },
           onStateChange:e => this.#onPlayerState(e.data),
+          onAutoplayBlocked:() => {
+            if(this.mode !== "song" || !this.isOpen || this.isAway) return;
+            this.autoplayBlocked = true;
+            this.#paintNow();
+          },
           onError:e => this.#onPlayerError(e.data),
         },
       });
@@ -813,7 +839,7 @@ export class MusicBar {
     await this.playerReady;
     clearInterval(this.readPoll);
     this.player?.destroy?.();
-    Object.assign(this, { player:null, playerReady:null, ready:false, mode:null, songId:null, seenRev:null, started:false });
+    Object.assign(this, { player:null, playerReady:null, ready:false, mode:null, songId:null, songPlayed:false, seenRev:null, started:false, autoplayBlocked:false });
     this.host = h("div");
     this.video.replaceChildren(this.host);
     this.#keepAwake();
@@ -1115,7 +1141,7 @@ export class MusicBar {
     }
     const hint = !this.#isSpeaker ? null
       : this.#t < this.adUntil ? "Ad — the song starts after it"
-      : !this.started && this.pb.now.playing ? "Tap the video to start" : null;
+      : this.autoplayBlocked ? "Tap Play on the video to start here" : null;
     this.#setNow(this.now.title || "…", hint ?? this.now.author);
   }
 
