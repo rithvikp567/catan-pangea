@@ -410,17 +410,11 @@ on the tracker): everything works, but nothing is shared between phones.
   **Join game** — *You're Blue in Sam's game* and the map (or the tracker,
   for someone changing color). A full room offers **Watch**. Colors are
   per room: Sam can be blue in one and red in another.
-- **No music in the lobby** (3.0.1): on Today's games, New game and Pick
-  your color the music is put away — no player, no mini bar, on a phone or
-  in the desktop column (`setAway("lobby")`) — and held like on the
-  sign-in screen: a play from another phone waits (*Sam's computer is
-  picking a game — the music plays as soon as they leave it*) and plays
-  once they're in a game. Opening the app it stays away until the game
-  has loaded and the app knows where you land (3.1.3): on a slow phone the
-  intro can lift before that — it used to lift onto the map, with the
-  music popping up on it until Today's games came. Where you land is now
-  decided before this device's own map is made (the slow part on a
-  phone), so Today's games comes sooner too.
+- **Music stays available in the lobby.** Today's Games, New Game and
+  Pick your color leave room for the open player or mini bar. Remote
+  controls keep driving the speaker while it visits those screens.
+  During startup the player stays away until the app knows where you
+  land, even if the intro has already lifted.
 - **A room's game = its map's seed.** Making a room publishes its map as
   that room's game; every phone in it shows that exact board. **New map**
   starts a new game for everyone in the room (after a confirm if anything
@@ -712,15 +706,15 @@ on the tracker): everything works, but nothing is shared between phones.
   - **One device plays the sound — the *speaker*** — normally the phone
     cast to the TV: the device that pressed play first (when there was no
     speaker yet). **It stays the speaker whatever anyone changes** — play,
-    pause, skip, a song, a new playlist all play there; only **Play here**
-    moves it. Every other device is a **remote**: its player shows the
-    song, still (a remote's player never plays — no autoplay, no data),
+    pause, skip, a song, a new playlist all play there. Every other
+    device is a **remote**: its player shows the song cued,
     with **On Sam's phone** under the song; its buttons drive the
     speaker. Tapping that line opens the 🔗 pop-up's *Where the music
     plays* with **Play here**, which moves the sound (playing or paused,
-    same spot). Someone tapping the video itself on a remote: it stops
-    there at once, the music starts on the speaker if it was paused, and a
-    toast says where it plays.
+    same spot). Pressing Play inside the YouTube video starts audio on
+    that device and makes it the speaker. If YouTube reports that it
+    blocked a scripted start, the speaker shows a prompt to use the
+    video's Play button.
   - The **speaker follows** each shared change it hasn't followed yet
     (`now.rev`): loads / cues the song, plays / pauses, seeks when it's
     more than 3 s off. It also **reports back** what its player really
@@ -734,7 +728,7 @@ on the tracker): everything works, but nothing is shared between phones.
     clock stops where it was, nothing shows as playing, and remotes read
     *On Sam's phone · not responding* — but it's still the speaker (plays
     pressed meanwhile wait for it; a reloaded speaker is still it) until
-    someone taps Play here. Closing the player on the speaker pauses it for
+    someone taps Play here or uses the video's Play button. Closing the player on the speaker pauses it for
     everyone; a remote's play then opens the speaker's player again and
     plays.
   - Time is the **server's clock** (Firebase `.info/serverTimeOffset`,
@@ -1560,12 +1554,15 @@ your run created afterwards — never `DELETE /v1` once real data exists.
   never YouTube's playlist mode — the order, next and the end of a song are
   ours, so they're the same on every device. A player opens on the
   playlist only to read its songs.
+  The speaker advances on YouTube's ended event or when its regular
+  state check sees that the video ended. The transaction checks the
+  playback revision so both paths can report the same finish safely,
+  including when the next entry has the same video ID.
 - **`seekTo` on a cued video starts it** — to move a paused, cued song the
   speaker cues it again at the new time instead.
 - **Putting the music away** (`MusicBar.setAway(reason, on)`, reasons
-  `"wins"`, `"join"` (the sign-in screen), `"lobby"` (Today's games, New
-  game, Pick your color — 3.0.1; the route's reasons are `MUSIC_AWAY` in
-  `App.js`), `"splash"` and
+  `"wins"`, `"join"` (the sign-in screen; the route reasons are
+  `MUSIC_AWAY` in `App.js`), `"splash"` and
   `"welcome"` (the intro and the welcome, which cover the whole window),
   `"loading"` (3.1.3: from page load until `App.start` knows where you
   land — the intro can lift first on a slow phone);
@@ -1790,6 +1787,13 @@ shared crown in Season wins for a Dawn win. With the recommended clock,
 ## 11. Changelog
 
 Keep newest first. Every feature PR adds an entry and updates the sections above.
+
+- **3.2.1 — Shared music fixes.** Music keeps playing when the
+  speaker opens the lobby, so phones can continue changing songs.
+  Playing from the embedded video starts audio locally and assigns the
+  speaker immediately. The prompt to tap the video appears when YouTube
+  reports a blocked start. The playlist advances even when the embedded
+  player misses an end notification, and a one-song playlist starts over.
 
 - **3.2.0 — Game-night layout and profiles.** The desktop toolbar centers the
   board-type switch and groups controls around the Settings gear. The

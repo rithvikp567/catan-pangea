@@ -158,8 +158,9 @@ export function skip(pb, delta, ctx){
 }
 
 /** The speaker's song ended (or won't play): move on — once, however many times it's reported. */
-export function ended(pb, { videoId } = {}, ctx){
-  if(!songCount(pb) || !videoId || pb.now?.videoId !== videoId) return undefined;
+export function ended(pb, { videoId, rev } = {}, ctx){
+  if(!songCount(pb) || !videoId || pb.now?.videoId !== videoId || pb.now.speaker !== ctx.deviceId
+      || (rev != null && pb.now.rev !== rev)) return undefined;
   return skip(pb, 1, ctx);
 }
 
@@ -188,8 +189,7 @@ export function takeOver(pb, _arg, ctx){
 
 /**
  * The speaker puts its player away (`why`: "wins" — the season wins
- * screen — "join", the sign-in screen, "lobby", today's games / a new game /
- * picking a color, "splash", the intro, "loading", a page that doesn't
+ * screen — "join", the sign-in screen, "splash", the intro, "loading", a page that doesn't
  * know yet where it lands, or "welcome").
  * A hidden player mustn't play, so the
  * music pauses; it plays on when it's unheld if it was playing, or if
