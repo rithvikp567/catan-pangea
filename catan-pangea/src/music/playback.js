@@ -189,8 +189,8 @@ export function takeOver(pb, _arg, ctx){
 
 /**
  * The speaker puts its player away (`why`: "wins" — the season wins
- * screen — "join", the sign-in screen, "splash", the intro, "loading", a page that doesn't
- * know yet where it lands, or "welcome").
+ * screen — "join", the sign-in screen, "lobby", Today's Games or New Game, "splash",
+ * the intro, "loading", or "welcome").
  * A hidden player mustn't play, so the
  * music pauses; it plays on when it's unheld if it was playing, or if
  * anyone presses play meanwhile.

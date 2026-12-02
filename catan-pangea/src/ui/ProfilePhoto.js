@@ -4,13 +4,15 @@ import { h } from "./dom.js";
 const PHOTO_SIZE = 128;
 const SOURCE_LIMIT = 20 * 1024 * 1024;
 
+export function profilePhotoImage(photo){
+  return isProfilePhoto(photo) ? h("img", {
+    alt:"", src:photo, decoding:"async", onError:e => e.currentTarget.remove(),
+  }) : null;
+}
+
 export function profileAvatar(profile){
   const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]?.toUpperCase()).join("");
-  const avatar = h("span", { class:"avatar profile-avatar", "aria-hidden":"true" }, initials);
-  if(isProfilePhoto(profile.photo)) avatar.append(h("img", {
-    alt:"", src:profile.photo, decoding:"async", onError:e => e.currentTarget.remove(),
-  }));
-  return avatar;
+  return h("span", { class:"avatar profile-avatar", "aria-hidden":"true" }, initials, profilePhotoImage(profile.photo));
 }
 
 async function thumbnail(file){

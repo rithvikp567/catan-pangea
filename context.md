@@ -51,7 +51,7 @@ no browser bars, and it opens with no signal.
 | **Cities** | A shared counter, 0 … 4 × players (city pieces in the box). |
 | **Karma** | A shared ± number (homebrew; the app only tracks it). With the robber, the **Karma & Robber** mod. |
 | **Robber points** | A shared value, 1 … 3, starting at 1: **Abstain** adds 1 to karma and makes it one more (up to 3, where it stays); **Rob** subtracts it from karma and starts it over at 1. |
-| **Honor coin** | With **Karma & Robber** on, each player has a coin: heads = honorable (start), tails = dishonorable. Only its owner can flip it; everyone sees it. |
+| **Honor coin** | With **Karma & Robber** on, each player has a token: full-color photo or crown = honorable, grayscale photo or skull = dishonorable. Only its owner can flip it; everyone sees it. |
 | **Walker** | The **Walker** mod. The word **WALKER**, shared: one letter per 7 rolled with the barbarians (counted by hand with + / −). **+** on the full word starts it over at 0. As it fills, every phone snows (8-bit pixel snow, frost creeping in from the edges); back to 0, the winter fades away. |
 | **Knight duels** | The **Battle** mod (Cities & Knights boards). Each player holds cards 1–6; a duel is card + knight level (basic 1, strong 2, mighty 3), higher wins, a tie is a standoff. A played card is spent until all six are, then they all come back. The one challenged can **Retreat** instead (the knight moves away and stays active). |
 
@@ -410,9 +410,10 @@ on the tracker): everything works, but nothing is shared between phones.
   **Join game** — *You're Blue in Sam's game* and the map (or the tracker,
   for someone changing color). A full room offers **Watch**. Colors are
   per room: Sam can be blue in one and red in another.
-- **Music stays available in the lobby.** Today's Games, New Game and
-  Pick your color leave room for the open player or mini bar. Remote
-  controls keep driving the speaker while it visits those screens.
+- **Today's Games and New Game put the music away**, including when the
+  route starts from the profile photo. Playback pauses on the speaker
+  while it shows either screen. Other devices can select a song to play
+  when the speaker returns.
   During startup the player stays away until the app knows where you
   land, even if the intro has already lifted.
 - **A room's game = its map's seed.** Making a room publishes its map as
@@ -457,10 +458,13 @@ on the tracker): everything works, but nothing is shared between phones.
     (`--tracker-chrome`) is taken from the screen itself, so a tracker
     with fewer tiles has taller rows.
   - Victory points — one row per seat (seat count = the map's player count)
-    with a player-color dot, name, and VP. With **Karma & Robber** on the card
-    is **Victory points & honor**: the dot becomes the player's honor coin
-    (only the owner can flip it) and "Honorable" / "Dishonorable" appears
-    under the name. VP runs from 0 to the room's points to win (13 on Cities &
+    with a player-color dot, a name in the same seat color, and VP.
+    `ThemeController` adjusts the name shade for contrast on the active theme.
+    With **Karma & Robber** on, the dot becomes the player's honor token.
+    A profile photo uses full color for Honorable and grayscale for
+    Dishonorable. A player without a photo uses the crown or skull.
+    The status appears under the name and only the owner can flip the token.
+    VP runs from 0 to the room's points to win (13 on Cities &
     Knights, 10 in the base game, or the room's own). **Anyone can edit any
     player's VP.**
   - Cities and Knights — three compact tiles in one row: Main island
@@ -1561,8 +1565,8 @@ your run created afterwards — never `DELETE /v1` once real data exists.
 - **`seekTo` on a cued video starts it** — to move a paused, cued song the
   speaker cues it again at the new time instead.
 - **Putting the music away** (`MusicBar.setAway(reason, on)`, reasons
-  `"wins"`, `"join"` (the sign-in screen; the route reasons are
-  `MUSIC_AWAY` in `App.js`), `"splash"` and
+  `"wins"`, `"join"` (the sign-in screen), `"lobby"` (Today's Games and New Game;
+  the route reasons are `MUSIC_AWAY` in `App.js`), `"splash"` and
   `"welcome"` (the intro and the welcome, which cover the whole window),
   `"loading"` (3.1.3: from page load until `App.start` knows where you
   land — the intro can lift first on a slow phone);
@@ -1787,6 +1791,11 @@ shared crown in Season wins for a Dawn win. With the recommended clock,
 ## 11. Changelog
 
 Keep newest first. Every feature PR adds an entry and updates the sections above.
+
+- **3.2.2 — Room screens and tracker profiles.** Today's Games and
+  New Game hide both music bars and pause the speaker until it returns.
+  Honor tokens show the player's photo in color or grayscale, with the
+  default tokens as a fallback. Tracker names use the player's seat color.
 
 - **3.2.1 — Shared music fixes.** Music keeps playing when the
   speaker opens the lobby, so phones can continue changing songs.

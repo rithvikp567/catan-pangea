@@ -16,7 +16,8 @@
  * each family), `accent` for the accent; nothing when nothing did.
  */
 import { DEFAULT_LOOK, CUSTOM, schemeOf, accentById } from "../game/looks.js";
-import { customTheme, customAccent, normalHex } from "../game/colors.js";
+import { customTheme, customAccent, normalHex, readableTextColor } from "../game/colors.js";
+import { PLAYER_COLORS } from "../game/rules.js";
 
 /** Every property a custom theme or accent may set on <html> (cleared when it isn't custom any more). */
 const THEME_VARS = ["--bg", "--surface", "--surface-2", "--raised", "--ink", "--ink-2", "--ink-3", "--line", "--board-sea", "--focus-ring"];
@@ -102,6 +103,11 @@ export class ThemeController {
     const colorsNow = `${ds.theme ?? ""}|${scheme}|${THEME_VARS.map(k => style.getPropertyValue(k)).join()}`;
     const accentNow = `${ds.accent ?? ""}|${ACCENT_VARS.map(k => style.getPropertyValue(k)).join()}`;
     const colors = colorsWere !== colorsNow, accentChanged = accentWas !== accentNow;
+    if(colors || !this.seatInkSet){
+      const surface = get("--surface"), ink = get("--ink");
+      for(const { id, hex } of PLAYER_COLORS) style.setProperty(`--seat-ink-${id}`, readableTextColor(hex, surface, ink));
+      this.seatInkSet = true;
+    }
     if(this.keeping) this.#keep(scheme, vars);
     if(colors) this.#barColor();
     if(colors || accentChanged) for(const fn of this.listeners) fn({ colors, accent:accentChanged, scheme });

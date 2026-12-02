@@ -118,6 +118,11 @@ function readable(color, to, on, ratio){
   return to;
 }
 
+/** Keep a text color as close to its original shade as the card allows. */
+export function readableTextColor(hex, surface, ink){
+  return toHex6(readable(C(hex), C(ink), [C(surface)], 4.5));
+}
+
 /**
  * A whole theme from one color.
  * @param {string} hex  "#rrggbbaa"
