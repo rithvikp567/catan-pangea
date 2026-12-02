@@ -64,7 +64,7 @@ import { readBoardPalette } from "../ui/palette.js";
 import { saveBoardImage } from "../ui/imageExport.js";
 
 /** The screens that put music away (MusicBar.setAway). */
-const MUSIC_AWAY = Object.freeze({ wins:"wins", join:"join" });
+const MUSIC_AWAY = Object.freeze({ wins:"wins", join:"join", rooms:"lobby", mods:"lobby" });
 
 /** How long to wait for the shared game before showing a local map. */
 const CONNECT_TIMEOUT_MS = 6000;
@@ -231,7 +231,7 @@ export class App {
     return seat ? { name:seat.profile.name, note:`You're ${colorById(seat.color)?.label ?? "seated"}` } : null;
   }
 
-  /** Every route change: update the layout and put music away for Season wins or sign-in. */
+  /** Every route change: update the layout and apply the screen's music visibility. */
   #routed(route){
     this.layout?.routed(route);
     /* the new reason first, then the old one off — so going from one to the other never lets the music

@@ -24,7 +24,7 @@
  *     over it — so this is a docked bar, never a hidden audio-only player;
  *   - nothing plays while the bar is closed: closing it on the speaker
  *     pauses the music, and a remote's play opens the speaker's bar;
- *   - nor while it's put away (season wins, the sign-in screen,
+ *   - nor while it's put away (season wins, sign-in, Today's Games, New Game,
  *     the intro, a page still loading and the welcome): the speaker holds the music, and a remote's play
  *     waits for it to be back instead of calling the player up over them;
  *   - some browsers require the first play to come from a tap on the
@@ -42,7 +42,7 @@
  * the music half of the music & tracker view.
  *
  * It can also be put away for a while (setAway: the season wins screen, the
- * sign-in screen,
+ * sign-in screen, Today's Games, New Game,
  * the intro, a page still loading and the welcome): nothing of it shows, and
  * since a hidden player mustn't play, the device playing the sound pauses
  * it — and plays on when it's back. Or just the mini bar can be hidden for
@@ -253,9 +253,9 @@ export class MusicBar {
    * everyone, and a play from another device meanwhile waits instead of
    * calling this player back — the music plays when it's back if it was
    * playing, or if anyone pressed play meanwhile (and not if someone paused
-   * it). The sign-in screen ("join") holds it the same way, and the intro
-   * ("splash"), a page still loading ("loading": until it knows where it
-   * lands) and the welcome ("welcome") for a moment.
+   * it). Sign-in ("join"), Today's Games and New Game ("lobby") hold it
+   * the same way. The intro ("splash"), the loading screen ("loading") and the
+   * welcome ("welcome") hold it briefly.
    */
   setAway(reason, on){
     const was = this.isAway;
@@ -320,7 +320,7 @@ export class MusicBar {
     const n = this.pb?.now, me = this.game.deviceId;
     if(!n || !this.#queueReady) return;
     /* Prefer the screen's reason to the intro or welcome over it. */
-    const why = !this.isAway ? null : ["wins", "join"].find(r => this.away.has(r)) ?? [...this.away][0];
+    const why = !this.isAway ? null : ["wins", "join", "lobby"].find(r => this.away.has(r)) ?? [...this.away][0];
     let command = null;
     if(why && this.#isSpeaker && !(n.held === me && n.heldFor === why)) command = "hold";
     else if(!why && n.held === me) command = "unhold";

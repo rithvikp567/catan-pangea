@@ -313,16 +313,19 @@ body[data-desk] .screen[data-screen="tracker"][data-leave]{ animation-name:dock-
 }
 .coin.is-mine{ cursor:pointer; }
 .coin-face{
-  width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+  position:relative; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
   background:var(--c); color:var(--coin-ink);
   box-shadow:inset 0 0 0 2px rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .16), 0 1px 3px rgb(0 0 0 / .2);
 }
-.coin-face svg{ width:16px; height:16px; }
+.coin-face svg{ display:block; width:16px; height:16px; }
+.coin-face img{ position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; object-fit:cover; }
 .coin.is-mine .coin-face{ outline:2px dashed var(--ink-3); outline-offset:2px; }
 .coin[data-face="tails"] .coin-face{ filter:saturate(.5) brightness(.8); }
+.coin[data-face="tails"] .coin-face img{ filter:grayscale(1); }
 .coin[data-face="tails"] + .vp-name .coin-state{ color:var(--bad); }
 .coin-face.is-flipping{ animation:coin-flip .5s ease; }
 @keyframes coin-flip{ 50%{ transform:rotateY(90deg) scale(1.08); } }
+@media (prefers-reduced-motion:reduce){ .coin-face.is-flipping{ animation:none; } }
 .coin-state{ font-size:11.5px; font-weight:500; color:var(--ink-3); }
 .vp-row[data-open="true"] .coin{ opacity:.45; }
 

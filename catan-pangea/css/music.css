@@ -249,7 +249,7 @@ body[data-desk] .music.is-entering{ animation-name:music-from-left; }
 body[data-view="split"] .music.is-entering{ animation-name:music-fade; }
 @media (prefers-reduced-motion:reduce){ .is-entering{ animation:none !important; } }
 
-/* ---------- put away (season wins, the sign-in screen, the intro, the welcome): nothing of the music shows ---------- */
+/* Put away on full-screen views and during the intro: no player, mini bar, or sheet. */
 body[data-music-away] :is(.music, .music-mini, .music-songs, .music-pop){ display:none !important; }
 /* the victory screen: just the mini bar goes (MusicBar.setMiniAway) — an open player stays as it is */
 body[data-mini-away] .music-mini{ display:none !important; }

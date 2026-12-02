@@ -29,6 +29,7 @@
 import { h } from "../dom.js";
 import { Screen } from "./Screen.js";
 import { CounterControl } from "../controls.js";
+import { profilePhotoImage } from "../ProfilePhoto.js";
 import { COUNTERS, WALKER_WORD, ROBBER_VALUES } from "../../game/rules.js";
 import { syncStatusPill, section, inkOn, icon, ICONS } from "./widgets.js";
 
@@ -67,7 +68,6 @@ export class TrackerScreen extends Screen {
 
   build(){
     this.layoutKey = null;
-    this.lastFaces = new Map();
 
     /* (season wins, music and who's signed in live in the top bar) */
     this.pillSlot = h("span");
@@ -285,24 +285,25 @@ export class TrackerScreen extends Screen {
 
       const coin = honorOn ? this.#buildCoin(s, mine, hex) : null;
       const marker = coin?.el ?? h("span", { class:"seat-dot", style:`--c:${hex}`, "aria-hidden":"true" });
+      const nameText = h("span", { class:"vp-name-text", style:s.colorHex ? `color:var(--seat-ink-${s.color})` : null }, name);
 
       return h("div", { class:"vp-row", "data-me":String(mine), "data-open":String(!s.profile) },
         marker,
         h("span", { class:"vp-name" },
-          h("span", { class:"vp-name-line" }, h("span", { class:"vp-name-text" }, name), mine ? h("small", { class:"you" }, "you") : null),
+          h("span", { class:"vp-name-line" }, nameText, mine ? h("small", { class:"you" }, "you") : null),
           coin?.state),
         h("span", { class:"vp-control" }, ctl.el, h("small", { class:"vp-max" }, `/${vpToWin}`)));
     }));
-    this.lastFaces.clear();
   }
 
-  /** The seat's honor coin is in its color and only its owner can flip it. */
+  /** The seat's photo sits over its default honor coin. Only the owner can flip it. */
   #buildCoin(seat, mine, hex){
-    const face = h("span", { class:"coin-face", style:`--c:${hex};--coin-ink:${inkOn(hex)}` });
+    const symbol = h("span", { class:"coin-symbol" });
+    const face = h("span", { class:"coin-face", style:`--c:${hex};--coin-ink:${inkOn(hex)}`, "aria-hidden":"true" }, symbol);
     const el = mine
       ? h("button", { type:"button", class:"coin is-mine", onClick:() => this.game.flipMyCoin() }, face)
       : h("span", { class:"coin", role:"img" }, face);
-    const coin = { el, face, state:h("small", { class:"coin-state" }), mine, name:seat.profile?.name ?? "Open seat" };
+    const coin = { el, face, symbol, photo:null, image:null, state:h("small", { class:"coin-state" }), mine, name:seat.profile?.name ?? "Open seat" };
     this.coins.set(seat.key, coin);
     return coin;
   }
@@ -310,11 +311,18 @@ export class TrackerScreen extends Screen {
   #paintCoin(seat){
     const coin = this.coins.get(seat.key);
     if(!coin) return;
+    const photo = seat.profile?.photo ?? null;
+    if(coin.photo !== photo){
+      coin.photo = photo;
+      coin.image?.remove();
+      coin.image = profilePhotoImage(photo);
+      if(coin.image) coin.face.append(coin.image);
+    }
     const faceName = seat.honorable ? "heads" : "tails";
     if(coin.el.dataset.face === faceName) return;
-    const flipped = this.lastFaces.has(seat.key);
+    const flipped = !!coin.el.dataset.face;
     coin.el.dataset.face = faceName;
-    coin.face.innerHTML = ICONS[faceName];   /* static, trusted markup */
+    coin.symbol.innerHTML = ICONS[faceName];   /* static, trusted markup */
     coin.state.textContent = seat.honorable ? "Honorable" : "Dishonorable";
     coin.el.setAttribute("aria-label",
       `${coin.name}: ${seat.honorable ? "honorable" : "dishonorable"}${coin.mine ? ". Tap to flip your coin." : ""}`);
@@ -323,6 +331,5 @@ export class TrackerScreen extends Screen {
       void coin.face.offsetWidth;            /* restart the animation */
       coin.face.classList.add("is-flipping");
     }
-    this.lastFaces.set(seat.key, faceName);
   }
 }

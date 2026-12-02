@@ -10,8 +10,9 @@ import {
   THEMES, ACCENTS, DEFAULT_LOOK, CUSTOM, SYSTEM, RECENT_MAX, themeById, accentById, cleanLook, resolveLook, schemeOf, flipTheme, sameLook,
 } from "../catan-pangea/src/game/looks.js";
 import {
-  normalHex, parseHex, toHex, customTheme, customAccent, addRecent, contrast as contrastOf, over, hsvToRgb, rgbToHsv,
+  normalHex, parseHex, toHex, customTheme, customAccent, addRecent, contrast as contrastOf, over, hsvToRgb, rgbToHsv, readableTextColor,
 } from "../catan-pangea/src/game/colors.js";
+import { PLAYER_COLORS } from "../catan-pangea/src/game/rules.js";
 import { MemoryStore } from "../catan-pangea/src/sync/MemoryStore.js";
 import { SafeStorage } from "../catan-pangea/src/app/storage.js";
 import { Identity } from "../catan-pangea/src/app/Identity.js";
@@ -183,6 +184,17 @@ test("contrast: text on every accent, the accent as text, and the ink, in every 
         assert.ok(contrast(text, bg) >= AA, `${where}: the accent as text on ${bgKey} (${contrast(text, bg).toFixed(2)})`);
       }
       assert.ok(contrast(text, soft) >= AA, `${where}: the song playing — the accent on --accent-soft (${contrast(text, soft).toFixed(2)})`);
+    }
+  }
+});
+
+test("tracker name colors preserve readable seat colors and adjust low-contrast colors", () => {
+  const themes = [...THEMES.filter(t => t.scheme).map(t => colorsOf(t.id)), customTheme("#9a3378ff").vars];
+  for(const { "--surface":surface, "--ink":ink } of themes){
+    for(const { id, hex } of PLAYER_COLORS){
+      const name = readableTextColor(hex, surface, ink);
+      assert.ok(contrast(name, surface) >= 4.5, `${id} on ${surface}`);
+      if(contrast(hex, surface) >= 4.6) assert.equal(name, hex.toLowerCase());
     }
   }
 });
